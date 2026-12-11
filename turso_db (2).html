@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App Pro - สื่อสารไร้พรมแดน</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Prompt & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+        }
+        /* Custom Dark Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==========================================
+         AUTH SCREEN (เข้าสู่ระบบ / สมัครสมาชิก)
+         ========================================== -->
+    <div id="auth-screen" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 overflow-y-auto relative">
+        <!-- Decorative Ambient Glow -->
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="bg-slate-900/90 backdrop-blur-xl border border-slate-800 w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 my-auto transition-all relative z-10">
+            <!-- Header -->
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-tr from-indigo-600 to-violet-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="message-circle-heart" class="w-9 h-9"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-white tracking-tight">Chat App <span class="text-indigo-400">Pro</span></h1>
+                <p class="text-sm text-slate-400 mt-1">แพลตฟอร์มสื่อสารทางไกลระดับมืออาชีพ</p>
+                <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/80 text-xs text-slate-300">
+                    <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="db-status-text">โหมดจำลองฐานข้อมูล (Local)</span>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex bg-slate-950/60 p-1 rounded-xl mb-6 border border-slate-800/80">
+                <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 text-sm font-medium rounded-lg bg-slate-800 text-indigo-400 shadow-sm transition-all">
+                    เข้าสู่ระบบ
+                </button>
+                <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all">
+                    สร้างบัญชีใหม่
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">อีเมล</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="login-email" required placeholder="name@example.com" class="w-full pl-11 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm placeholder:text-slate-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">รหัสผ่าน</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-11 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm placeholder:text-slate-600">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 mt-2">
+                    <span>เข้าสู่ระบบ</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <div class="text-center mt-3">
+                    <button type="button" onclick="fillDemoLogin()" class="text-xs text-indigo-400 hover:text-indigo-300 hover:underline transition-colors">
+                        ทดลองเข้าสู่ระบบด้วยบัญชีตัวอย่าง (ธนาทร)
+                    </button>
+                </div>
+            </form>
+
+            <!-- Register Form (Hidden by default) -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ชื่อผู้ใช้งาน</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="reg-name" required placeholder="เช่น ธนาทร เล็กอุทัย" class="w-full pl-11 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm placeholder:text-slate-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">อีเมล</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="reg-email" required placeholder="name@example.com" class="w-full pl-11 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm placeholder:text-slate-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">รหัสผ่าน</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="reg-password" required placeholder="ตั้งรหัสผ่านของคุณ" class="w-full pl-11 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm placeholder:text-slate-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ประเทศ</label>
+                    <div class="relative">
+                        <i data-lucide="globe" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <select id="reg-country" required class="w-full pl-11 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm appearance-none">
+                            <option value="ไทย (Thailand)">🇹🇭 ไทย (Thailand)</option>
+                            <option value="ญี่ปุ่น (Japan)">🇯🇵 ญี่ปุ่น (Japan)</option>
+                            <option value="สหรัฐอเมริกา (USA)">🇺🇸 สหรัฐอเมริกา (USA)</option>
+                            <option value="สหราชอาณาจักร (UK)">🇬🇧 สหราชอาณาจักร (UK)</option>
+                            <option value="เกาหลีใต้ (South Korea)">🇰🇷 เกาหลีใต้ (South Korea)</option>
+                            <option value="สิงคโปร์ (Singapore)">🇸🇬 สิงคโปร์ (Singapore)</option>
+                            <option value="ออสเตรเลีย (Australia)">🇦🇺 ออสเตรเลีย (Australia)</option>
+                            <option value="อื่นๆ (Other)">🌍 ประเทศอื่นๆ</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 mt-2">
+                    <span>สร้างบัญชีผู้ใช้</span>
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Footer / Turso Config Trigger -->
+            <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                <span>พัฒนาโดย: <strong class="text-slate-200">นายธนาทร เล็กอุทัย</strong></span>
+                <button onclick="openTursoModal()" class="text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <span>ตั้งค่า Turso DB</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MAIN CHAT SCREEN (หน้าหลักสำหรับแชท)
+         ========================================== -->
+    <div id="chat-screen" class="hidden flex-1 flex h-full overflow-hidden bg-slate-950">
+        
+        <!-- Left Sidebar: รายชื่อแชทและกลุ่ม -->
+        <aside id="sidebar" class="w-full md:w-80 lg:w-96 bg-slate-900 border-r border-slate-800 flex flex-col h-full shrink-0 transition-all">
+            <!-- User Profile Header -->
+            <div class="p-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/90">
+                <button onclick="openProfileModal()" title="คลิกเพื่อแก้ไขโปรไฟล์" class="flex items-center gap-3 min-w-0 text-left group p-1 -ml-1 rounded-2xl hover:bg-slate-800/60 transition-colors flex-1">
+                    <div id="current-user-avatar" class="w-11 h-11 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-md overflow-hidden ring-2 ring-slate-700 group-hover:ring-indigo-500 transition-all">
+                        ธ
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <h2 id="current-user-name" class="font-semibold text-slate-100 text-sm truncate group-hover:text-indigo-400 transition-colors">ชื่อผู้ใช้</h2>
+                            <i data-lucide="edit-3" class="w-3 h-3 text-slate-500 group-hover:text-indigo-400 shrink-0"></i>
+                        </div>
+                        <p id="current-user-country" class="text-xs text-slate-400 truncate flex items-center gap-1 mt-0.5">
+                            <i data-lucide="map-pin" class="w-3 h-3 text-indigo-400"></i> <span>ประเทศ</span>
+                        </p>
+                    </div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0 ml-2">
+                    <button onclick="openProfileModal()" title="ตั้งค่าโปรไฟล์" class="p-2 text-slate-400 hover:text-indigo-400 hover:bg-slate-800 rounded-xl transition-colors">
+                        <i data-lucide="user-cog" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="openTursoModal()" title="ตั้งค่าฐานข้อมูล Turso" class="p-2 text-slate-400 hover:text-indigo-400 hover:bg-slate-800 rounded-xl transition-colors">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="handleLogout()" title="ออกจากระบบ" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-950/50 rounded-xl transition-colors">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Buttons (ค้นหา & สร้างกลุ่ม) -->
+            <div class="p-3 border-b border-slate-800/80 flex gap-2 bg-slate-900/50">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-chat" onkeyup="renderSidebarLists()" placeholder="ค้นหาเพื่อนหรือกลุ่ม..." class="w-full pl-9 pr-3 py-2 bg-slate-950/80 border border-slate-800 text-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all placeholder:text-slate-600">
+                </div>
+                <button onclick="openCreateGroupModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0 shadow-md shadow-indigo-600/20 transition-all">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>สร้างกลุ่ม</span>
+                </button>
+            </div>
+
+            <!-- Chat Lists (Groups & Direct Messages) -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-5">
+                <!-- Groups Section -->
+                <div>
+                    <div class="flex items-center justify-between px-2 mb-2">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">กลุ่มสนทนา</span>
+                        <span id="group-count" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="group-list" class="space-y-1">
+                        <!-- Group items rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Direct Messages Section -->
+                <div>
+                    <div class="flex items-center justify-between px-2 mb-2">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">ผู้ใช้งานในระบบ (แชทส่วนตัว)</span>
+                        <span id="user-count" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="user-list" class="space-y-1">
+                        <!-- User items rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Developer Credit Footer -->
+            <div class="p-3 bg-slate-950/60 border-t border-slate-800/80 text-[11px] text-slate-500 flex items-center justify-between">
+                <span>ผู้พัฒนา: <span class="text-slate-400">นายธนาทร เล็กอุทัย</span></span>
+                <span id="sidebar-db-badge" class="font-medium text-amber-400">Local DB</span>
+            </div>
+        </aside>
+
+        <!-- Right Main Area: หน้าต่างสนทนา -->
+        <main id="chat-area" class="hidden md:flex flex-1 flex-col bg-slate-950 h-full relative">
+            
+            <!-- Empty State (ยังไม่ได้เลือกห้องแชท) -->
+            <div id="chat-empty-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-20 h-20 bg-slate-900 border border-slate-800 text-indigo-400 rounded-3xl flex items-center justify-center mb-4 shadow-xl">
+                    <i data-lucide="messages-square" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-100">ยินดีต้อนรับสู่ Chat App Pro</h3>
+                <p class="text-sm text-slate-400 max-w-sm mt-1.5 leading-relaxed">
+                    เลือกผู้ใช้งานจากแถบด้านซ้ายเพื่อส่งข้อความ รูปภาพ ไฟล์ หรือสร้างกลุ่มสนทนาเพื่อพูดคุยกับเพื่อนทั่วโลก
+                </p>
+            </div>
+
+            <!-- Active Chat Container -->
+            <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full relative">
+                <!-- Chat Header -->
+                <header class="h-16 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 flex items-center justify-between shrink-0 z-10">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <!-- Back button for mobile -->
+                        <button onclick="closeMobileChat()" class="md:hidden p-2 -ml-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <div id="chat-header-avatar" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ring-2 ring-slate-800">
+                            A
+                        </div>
+                        <div class="min-w-0">
+                            <h3 id="chat-header-title" class="font-bold text-slate-100 text-sm sm:text-base truncate">ชื่อคู่สนทนา</h3>
+                            <p id="chat-header-subtitle" class="text-xs text-slate-400 truncate">รายละเอียด</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-invite-member" onclick="openInviteModal()" class="hidden px-3 py-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">เชิญสมาชิกเพิ่ม</span>
+                        </button>
+                        <button onclick="refreshMessages()" title="รีเฟรชข้อความ" class="p-2 text-slate-400 hover:text-indigo-400 hover:bg-slate-800 rounded-xl transition-colors">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Messages Feed -->
+                <div id="messages-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900/40 via-slate-950 to-slate-950">
+                    <!-- Messages rendered via JS -->
+                </div>
+
+                <!-- Emoji Picker Popover -->
+                <div id="emoji-picker" class="hidden absolute bottom-20 left-4 z-30 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-3 w-72 sm:w-80">
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+                        <span class="text-xs font-medium text-slate-400">เลือกอีโมจิ</span>
+                        <button type="button" onclick="toggleEmojiPicker()" class="text-slate-500 hover:text-slate-300">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="emoji-grid" class="grid grid-cols-7 gap-1 max-h-48 overflow-y-auto text-xl">
+                        <!-- Emojis populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Hidden File Inputs -->
+                <input type="file" id="chat-image-input" accept="image/*" class="hidden" onchange="handleAttachmentUpload(event, 'image')">
+                <input type="file" id="chat-file-input" class="hidden" onchange="handleAttachmentUpload(event, 'file')">
+
+                <!-- Message Input Form -->
+                <form onsubmit="handleSendMessage(event)" class="p-3 sm:p-4 bg-slate-900 border-t border-slate-800 flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Attachment & Emoji Buttons -->
+                    <button type="button" onclick="toggleEmojiPicker()" title="แทรกอีโมจิ" class="p-2.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-xl transition-colors shrink-0">
+                        <i data-lucide="smile" class="w-5 h-5"></i>
+                    </button>
+                    <button type="button" onclick="document.getElementById('chat-image-input').click()" title="ส่งรูปภาพ" class="p-2.5 text-slate-400 hover:text-emerald-400 hover:bg-slate-800 rounded-xl transition-colors shrink-0">
+                        <i data-lucide="image" class="w-5 h-5"></i>
+                    </button>
+                    <button type="button" onclick="document.getElementById('chat-file-input').click()" title="แนบไฟล์" class="p-2.5 text-slate-400 hover:text-sky-400 hover:bg-slate-800 rounded-xl transition-colors shrink-0">
+                        <i data-lucide="paperclip" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Text Input -->
+                    <input type="text" id="message-input" autocomplete="off" placeholder="พิมพ์ข้อความของคุณที่นี่..." class="flex-1 px-4 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 focus:border-indigo-500 rounded-2xl text-sm focus:outline-none transition-all placeholder:text-slate-600">
+                    
+                    <!-- Send Button -->
+                    <button type="submit" class="p-2.5 sm:px-5 sm:py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-medium text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/20 transition-all shrink-0">
+                        <span class="hidden sm:inline">ส่งข้อความ</span>
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         MODAL: USER PROFILE (แก้ไขรูปโปรไฟล์และชื่อ)
+         ========================================== -->
+    <div id="profile-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-5 h-5 text-indigo-400"></i>
+                    <span>ตั้งค่าโปรไฟล์ส่วนตัว</span>
+                </h3>
+                <button onclick="closeModal('profile-modal')" class="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveProfile(event)" class="p-5 space-y-5">
+                <!-- Avatar Upload Preview -->
+                <div class="flex flex-col items-center">
+                    <div class="relative group cursor-pointer" onclick="document.getElementById('profile-avatar-input').click()">
+                        <div id="profile-preview-container" class="w-24 h-24 rounded-full bg-indigo-600 text-white flex items-center justify-center text-3xl font-bold overflow-hidden ring-4 ring-slate-800 group-hover:ring-indigo-500 transition-all shadow-xl">
+                            <!-- Avatar Image or Initial -->
+                        </div>
+                        <div class="absolute inset-0 bg-slate-950/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i data-lucide="camera" class="w-6 h-6 text-white mb-1"></i>
+                            <span class="text-[10px] text-white font-medium">เปลี่ยนรูป</span>
+                        </div>
+                    </div>
+                    <input type="file" id="profile-avatar-input" accept="image/*" class="hidden" onchange="handleAvatarFileChange(event)">
+                    <div class="flex items-center gap-3 mt-3">
+                        <button type="button" onclick="document.getElementById('profile-avatar-input').click()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">
+                            อัปโหลดรูปโปรไฟล์ใหม่
+                        </button>
+                        <span class="text-slate-700">|</span>
+                        <button type="button" onclick="clearAvatarPreview()" class="text-xs text-slate-400 hover:text-rose-400">
+                            ลบรูปภาพ
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ชื่อที่แสดงในแชท</label>
+                    <input type="text" id="edit-profile-name" required class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ประเทศ</label>
+                    <select id="edit-profile-country" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ไทย (Thailand)">🇹🇭 ไทย (Thailand)</option>
+                        <option value="ญี่ปุ่น (Japan)">🇯🇵 ญี่ปุ่น (Japan)</option>
+                        <option value="สหรัฐอเมริกา (USA)">🇺🇸 สหรัฐอเมริกา (USA)</option>
+                        <option value="สหราชอาณาจักร (UK)">🇬🇧 สหราชอาณาจักร (UK)</option>
+                        <option value="เกาหลีใต้ (South Korea)">🇰🇷 เกาหลีใต้ (South Korea)</option>
+                        <option value="สิงคโปร์ (Singapore)">🇸🇬 สิงคโปร์ (Singapore)</option>
+                        <option value="ออสเตรเลีย (Australia)">🇦🇺 ออสเตรเลีย (Australia)</option>
+                        <option value="อื่นๆ (Other)">🌍 ประเทศอื่นๆ</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('profile-modal')" class="px-4 py-2 text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-xl">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="btn-save-profile" class="px-5 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-600/20">
+                        บันทึกโปรไฟล์
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: IMAGE LIGHTBOX (ดูรูปภาพขนาดใหญ่)
+         ========================================== -->
+    <div id="image-lightbox" onclick="closeModal('image-lightbox')" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 cursor-zoom-out">
+        <button onclick="closeModal('image-lightbox')" class="absolute top-4 right-4 p-2.5 bg-slate-800/80 text-white rounded-full hover:bg-slate-700">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Full preview" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl object-contain">
+    </div>
+
+    <!-- ==========================================
+         MODAL: CREATE GROUP (สร้างกลุ่มและเชิญเพื่อน)
+         ========================================== -->
+    <div id="create-group-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+                    <span>สร้างกลุ่มสนทนาใหม่</span>
+                </h3>
+                <button onclick="closeModal('create-group-modal')" class="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateGroup(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ชื่อกลุ่ม</label>
+                    <input type="text" id="new-group-name" required placeholder="เช่น กลุ่มเพื่อนต่างแดน, ทีมโปรเจกต์" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-2">เชิญผู้ใช้คนอื่นเข้าร่วมกลุ่ม</label>
+                    <div id="create-group-members-list" class="max-h-48 overflow-y-auto space-y-1.5 border border-slate-800 rounded-xl p-2 bg-slate-950/60">
+                        <!-- Checkboxes rendered via JS -->
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('create-group-modal')" class="px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 rounded-xl">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-600/20">
+                        สร้างกลุ่มและเชิญ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: INVITE MORE MEMBERS (เชิญเข้ากลุ่มเพิ่ม)
+         ========================================== -->
+    <div id="invite-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-indigo-400"></i>
+                    <span>เชิญสมาชิกเข้ากลุ่ม</span>
+                </h3>
+                <button onclick="closeModal('invite-modal')" class="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleInviteMembers(event)" class="p-5 space-y-4">
+                <div id="invite-members-list" class="max-h-56 overflow-y-auto space-y-1.5 border border-slate-800 rounded-xl p-2 bg-slate-950/60">
+                    <!-- Uninvited users rendered via JS -->
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('invite-modal')" class="px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 rounded-xl">
+                        ปิด
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-600/20">
+                        ยืนยันการเชิญ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: TURSO DATABASE CONFIG (ตั้งค่า Turso)
+         ========================================== -->
+    <div id="turso-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="database" class="w-5 h-5 text-indigo-400"></i>
+                    <span>การเชื่อมต่อฐานข้อมูล Turso (libSQL)</span>
+                </h3>
+                <button onclick="closeModal('turso-modal')" class="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-sm">
+                <div class="p-3.5 bg-indigo-950/50 border border-indigo-500/30 text-indigo-200 rounded-2xl text-xs leading-relaxed">
+                    <strong>โครงสร้างฐานข้อมูลอัปเดตใหม่:</strong> รองรับการเก็บ <code>avatar</code> (รูปโปรไฟล์) ในตาราง <code>users</code> และรองรับ <code>msg_type</code>, <code>file_name</code>, <code>file_data</code> สำหรับการส่งรูปภาพและไฟล์แนบในตาราง <code>messages</code>
+                </div>
+
+                <form onsubmit="saveTursoConfig(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Turso Database URL (HTTPS / libSQL)</label>
+                        <input type="text" id="turso-url" placeholder="https://your-db-name.turso.io" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <p class="text-[11px] text-slate-500 mt-1">ระบบจะแปลง <code>libsql://</code> เป็น <code>https://</code> ให้อัตโนมัติเพื่อเรียกใช้ Turso HTTP Pipeline API</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Turso Auth Token</label>
+                        <input type="password" id="turso-token" placeholder="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+                        <button type="button" onclick="disconnectTurso()" class="px-3 py-2 text-xs font-medium text-rose-400 hover:bg-rose-950/50 rounded-xl">
+                            สลับไปใช้โหมดจำลอง (Local)
+                        </button>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeModal('turso-modal')" class="px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 rounded-xl">
+                                ปิด
+                            </button>
+                            <button type="submit" id="btn-save-turso" class="px-4 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-600/20 flex items-center gap-1.5">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span>เชื่อมต่อและอัปเดตตาราง</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- SQL Schema Preview -->
+                <div class="pt-2">
+                    <p class="text-xs font-semibold text-slate-400 mb-1">คำสั่ง SQL Schema ที่ใช้ใน Turso:</p>
+                    <pre class="bg-slate-950 border border-slate-800 text-slate-300 p-3 rounded-xl text-[11px] overflow-x-auto font-mono leading-relaxed">CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  country TEXT NOT NULL,
+  avatar TEXT
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_id INTEGER NOT NULL,
+  receiver_id INTEGER,
+  group_id INTEGER,
+  content TEXT,
+  msg_type TEXT DEFAULT 'text',
+  file_name TEXT,
+  file_data TEXT,
+  created_at TEXT NOT NULL
+);</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC & TURSO ADAPTER
+         ========================================== -->
+    <script>
+        /**
+         * แอปพลิเคชัน Chat App Pro (Dark Edition)
+         * ผู้พัฒนา: นายธนาทร เล็กอุทัย
+         * รองรับฐานข้อมูล Turso (libSQL HTTP Pipeline API) และระบบจำลอง LocalStorage
+         */
+
+        // --- State Management ---
+        let tursoConfig = {
+            url: localStorage.getItem('turso_url') || '',
+            token: localStorage.getItem('turso_token') || '',
+            isConnected: false
+        };
+
+        let currentUser = null;
+        let allUsers = [];
+        let userGroups = [];
+        let activeChat = null; // { type: 'direct' | 'group', id: number, name: string, subtitle: string, avatar?: string }
+        let pollingInterval = null;
+        let tempAvatarData = null; // เก็บข้อมูลรูปโปรไฟล์ชั่วคราวขณะแก้ไข
+
+        const EMOJI_LIST = [
+            '😀','😂','🥰','😎','🤔','😭','😡','👍','👎','🙏',
+            '❤️','🔥','🎉','✨','💯','🚀','🌍','🇹🇭','🇯🇵','🇺🇸',
+            '🥳','🤩','😴','🤯','🤗','🤝','👏','💪','🌟','💡',
+            '📷','📁','🎵','☕','🍕','✈️','🏠','💻','📱','✅'
+        ];
+
+        // --- Toast Notification Helper ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600/95 border border-emerald-500 text-white',
+                error: 'bg-rose-600/95 border border-rose-500 text-white',
+                info: 'bg-slate-800/95 border border-slate-700 text-slate-100'
+            };
+
+            toast.className = `${colors[type] || colors.info} backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-x-full opacity-0 pointer-events-auto max-w-xs`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- Image Compression Helper (ย่อขนาดรูปภาพอัตโนมัติเพื่อประหยัดพื้นที่ DB) ---
+        function compressImage(file, maxWidth = 800, quality = 0.75) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = (err) => reject(err);
+                };
+                reader.onerror = (err) => reject(err);
+            });
+        }
+
+        // --- Avatar Render Helper ---
+        function renderAvatarHtml(userOrName, avatarUrl = null) {
+            const name = typeof userOrName === 'object' ? userOrName.name : userOrName;
+            const avatar = typeof userOrName === 'object' ? userOrName.avatar : avatarUrl;
+            
+            if (avatar) {
+                return `<img src="${avatar}" alt="${escapeHtml(name)}" class="w-full h-full object-cover">`;
+            }
+            return escapeHtml((name || '?').charAt(0).toUpperCase());
+        }
+
+        // --- Turso HTTP API & Local Fallback Database Layer ---
+        const DB = {
+            getHttpUrl(rawUrl) {
+                let clean = rawUrl.trim().replace(/\/$/, '');
+                if (clean.startsWith('libsql://')) {
+                    clean = clean.replace('libsql://', 'https://');
+                }
+                return `${clean}/v2/pipeline`;
+            },
+
+            formatArg(val) {
+                if (val === null || val === undefined) return { type: 'null' };
+                if (typeof val === 'number') {
+                    return Number.isInteger(val) 
+                        ? { type: 'integer', value: String(val) } 
+                        : { type: 'float', value: val };
+                }
+                return { type: 'text', value: String(val) };
+            },
+
+            async executeTurso(sql, args = []) {
+                const endpoint = this.getHttpUrl(tursoConfig.url);
+                const payload = {
+                    requests: [
+                        {
+                            type: 'execute',
+                            stmt: {
+                                sql: sql,
+                                args: args.map(a => this.formatArg(a))
+                            }
+                        },
+                        { type: 'close' }
+                    ]
+                };
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${tursoConfig.token.trim()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(`Turso HTTP Error (${response.status}): ${errText}`);
+                }
+
+                const data = await response.json();
+                const firstResult = data.results[0];
+                if (firstResult.type === 'error') {
+                    throw new Error(firstResult.error.message);
+                }
+
+                const res = firstResult.response.result;
+                const cols = res.cols.map(c => c.name);
+                const rows = res.rows.map(row => {
+                    const obj = {};
+                    row.forEach((cell, idx) => {
+                        if (cell.type === 'null') obj[cols[idx]] = null;
+                        else if (cell.type === 'integer') obj[cols[idx]] = Number(cell.value);
+                        else if (cell.type === 'float') obj[cols[idx]] = Number(cell.value);
+                        else obj[cols[idx]] = cell.value;
+                    });
+                    return obj;
+                });
+
+                return {
+                    rows,
+                    lastInsertRowid: res.last_insert_rowid ? Number(res.last_insert_rowid) : null
+                };
+            },
+
+            async initTursoSchema() {
+                await this.executeTurso(`
+                    CREATE TABLE IF NOT EXISTS users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        email TEXT UNIQUE NOT NULL,
+                        password TEXT NOT NULL,
+                        country TEXT NOT NULL,
+                        avatar TEXT
+                    )
+                `);
+                await this.executeTurso(`
+                    CREATE TABLE IF NOT EXISTS groups (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        created_by INTEGER NOT NULL
+                    )
+                `);
+                await this.executeTurso(`
+                    CREATE TABLE IF NOT EXISTS group_members (
+                        group_id INTEGER NOT NULL,
+                        user_id INTEGER NOT NULL,
+                        PRIMARY KEY (group_id, user_id)
+                    )
+                `);
+                await this.executeTurso(`
+                    CREATE TABLE IF NOT EXISTS messages (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        sender_id INTEGER NOT NULL,
+                        receiver_id INTEGER,
+                        group_id INTEGER,
+                        content TEXT,
+                        msg_type TEXT DEFAULT 'text',
+                        file_name TEXT,
+                        file_data TEXT,
+                        created_at TEXT NOT NULL
+                    )
+                `);
+
+                // Migration สำหรับตารางเดิมที่อาจยังไม่มีคอลัมน์ใหม่
+                const migrations = [
+                    "ALTER TABLE users ADD COLUMN avatar TEXT",
+                    "ALTER TABLE messages ADD COLUMN msg_type TEXT DEFAULT 'text'",
+                    "ALTER TABLE messages ADD COLUMN file_name TEXT",
+                    "ALTER TABLE messages ADD COLUMN file_data TEXT"
+                ];
+                for (const sql of migrations) {
+                    try { await this.executeTurso(sql); } catch (e) { /* ข้ามหากมีคอลัมน์อยู่แล้ว */ }
+                }
+            },
+
+            initLocalDemoData() {
+                if (!localStorage.getItem('demo_users')) {
+                    const demoUsers = [
+                        { id: 1, name: 'ธนาทร เล็กอุทัย', email: 'thanathorn@example.com', password: '123', country: 'ไทย (Thailand)', avatar: null },
+                        { id: 2, name: 'Kenji Takahashi', email: 'kenji@example.com', password: '123', country: 'ญี่ปุ่น (Japan)', avatar: null },
+                        { id: 3, name: 'Sarah Jenkins', email: 'sarah@example.com', password: '123', country: 'สหรัฐอเมริกา (USA)', avatar: null },
+                        { id: 4, name: 'Jisoo Kim', email: 'jisoo@example.com', password: '123', country: 'เกาหลีใต้ (South Korea)', avatar: null }
+                    ];
+                    const demoGroups = [
+                        { id: 1, name: 'เพื่อนต่างแดน (International)', created_by: 1 }
+                    ];
+                    const demoGroupMembers = [
+                        { group_id: 1, user_id: 1 },
+                        { group_id: 1, user_id: 2 },
+                        { group_id: 1, user_id: 3 }
+                    ];
+                    const demoMessages = [
+                        { id: 1, sender_id: 2, receiver_id: 1, group_id: null, content: 'สวัสดีครับคุณธนาทร! ทักทายจากโตเกียวครับ 🇯🇵', msg_type: 'text', file_name: null, file_data: null, created_at: new Date(Date.now() - 3600000).toISOString() },
+                        { id: 2, sender_id: 1, receiver_id: 2, group_id: null, content: 'สวัสดีครับ Kenji! ตอนนี้เราอัปเกรดโหมดมืด ส่งรูปและไฟล์ได้แล้วนะครับ 🚀', msg_type: 'text', file_name: null, file_data: null, created_at: new Date(Date.now() - 3500000).toISOString() },
+                        { id: 3, sender_id: 3, receiver_id: null, group_id: 1, content: 'Hello everyone! ยินดีที่ได้รู้จักทุกคนในกลุ่มนะคะ 🇺🇸✨', msg_type: 'text', file_name: null, file_data: null, created_at: new Date(Date.now() - 1800000).toISOString() }
+                    ];
+
+                    localStorage.setItem('demo_users', JSON.stringify(demoUsers));
+                    localStorage.setItem('demo_groups', JSON.stringify(demoGroups));
+                    localStorage.setItem('demo_group_members', JSON.stringify(demoGroupMembers));
+                    localStorage.setItem('demo_messages', JSON.stringify(demoMessages));
+                }
+            },
+
+            async registerUser(name, email, password, country) {
+                if (tursoConfig.isConnected) {
+                    const existing = await this.executeTurso('SELECT id FROM users WHERE email = ?', [email]);
+                    if (existing.rows.length > 0) throw new Error('อีเมลนี้ถูกใช้งานแล้ว');
+                    const res = await this.executeTurso(
+                        'INSERT INTO users (name, email, password, country, avatar) VALUES (?, ?, ?, ?, ?)',
+                        [name, email, password, country, null]
+                    );
+                    return { id: res.lastInsertRowid, name, email, country, avatar: null };
+                } else {
+                    const users = JSON.parse(localStorage.getItem('demo_users') || '[]');
+                    if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                        throw new Error('อีเมลนี้ถูกใช้งานแล้ว');
+                    }
+                    const newUser = { id: Date.now(), name, email, password, country, avatar: null };
+                    users.push(newUser);
+                    localStorage.setItem('demo_users', JSON.stringify(users));
+                    return newUser;
+                }
+            },
+
+            async loginUser(email, password) {
+                if (tursoConfig.isConnected) {
+                    const res = await this.executeTurso(
+                        'SELECT id, name, email, country, avatar FROM users WHERE email = ? AND password = ?',
+                        [email, password]
+                    );
+                    if (res.rows.length === 0) throw new Error('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+                    return res.rows[0];
+                } else {
+                    const users = JSON.parse(localStorage.getItem('demo_users') || '[]');
+                    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+                    if (!user) throw new Error('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+                    return user;
+                }
+            },
+
+            async updateUserProfile(userId, name, country, avatar) {
+                if (tursoConfig.isConnected) {
+                    await this.executeTurso(
+                        'UPDATE users SET name = ?, country = ?, avatar = ? WHERE id = ?',
+                        [name, country, avatar, userId]
+                    );
+                } else {
+                    const users = JSON.parse(localStorage.getItem('demo_users') || '[]');
+                    const idx = users.findIndex(u => u.id === userId);
+                    if (idx !== -1) {
+                        users[idx].name = name;
+                        users[idx].country = country;
+                        users[idx].avatar = avatar;
+                        localStorage.setItem('demo_users', JSON.stringify(users));
+                    }
+                }
+            },
+
+            async getAllUsers() {
+                if (tursoConfig.isConnected) {
+                    const res = await this.executeTurso('SELECT id, name, email, country, avatar FROM users ORDER BY name ASC');
+                    return res.rows;
+                } else {
+                    return JSON.parse(localStorage.getItem('demo_users') || '[]');
+                }
+            },
+
+            async getUserGroups(userId) {
+                if (tursoConfig.isConnected) {
+                    const res = await this.executeTurso(`
+                        SELECT g.id, g.name, g.created_by 
+                        FROM groups g
+                        INNER JOIN group_members gm ON g.id = gm.group_id
+                        WHERE gm.user_id = ?
+                    `, [userId]);
+                    return res.rows;
+                } else {
+                    const groups = JSON.parse(localStorage.getItem('demo_groups') || '[]');
+                    const members = JSON.parse(localStorage.getItem('demo_group_members') || '[]');
+                    const myGroupIds = members.filter(m => m.user_id === userId).map(m => m.group_id);
+                    return groups.filter(g => myGroupIds.includes(g.id));
+                }
+            },
+
+            async getGroupMembers(groupId) {
+                if (tursoConfig.isConnected) {
+                    const res = await this.executeTurso(`
+                        SELECT u.id, u.name, u.country, u.avatar 
+                        FROM users u
+                        INNER JOIN group_members gm ON u.id = gm.user_id
+                        WHERE gm.group_id = ?
+                    `, [groupId]);
+                    return res.rows;
+                } else {
+                    const users = JSON.parse(localStorage.getItem('demo_users') || '[]');
+                    const members = JSON.parse(localStorage.getItem('demo_group_members') || '[]');
+                    const memberIds = members.filter(m => m.group_id === groupId).map(m => m.user_id);
+                    return users.filter(u => memberIds.includes(u.id));
+                }
+            },
+
+            async createGroup(name, creatorId, invitedUserIds) {
+                const uniqueMembers = Array.from(new Set([creatorId, ...invitedUserIds]));
+                if (tursoConfig.isConnected) {
+                    const res = await this.executeTurso('INSERT INTO groups (name, created_by) VALUES (?, ?)', [name, creatorId]);
+                    const groupId = res.lastInsertRowid;
+                    for (const uid of uniqueMembers) {
+                        await this.executeTurso('INSERT INTO group_members (group_id, user_id) VALUES (?, ?)', [groupId, uid]);
+                    }
+                    return { id: groupId, name, created_by: creatorId };
+                } else {
+                    const groups = JSON.parse(localStorage.getItem('demo_groups') || '[]');
+                    const members = JSON.parse(localStorage.getItem('demo_group_members') || '[]');
+                    const groupId = Date.now();
+                    const newGroup = { id: groupId, name, created_by: creatorId };
+                    groups.push(newGroup);
+                    uniqueMembers.forEach(uid => members.push({ group_id: groupId, user_id: uid }));
+                    localStorage.setItem('demo_groups', JSON.stringify(groups));
+                    localStorage.setItem('demo_group_members', JSON.stringify(members));
+                    return newGroup;
+                }
+            },
+
+            async addGroupMembers(groupId, userIds) {
+                if (tursoConfig.isConnected) {
+                    for (const uid of userIds) {
+                        await this.executeTurso('INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)', [groupId, uid]);
+                    }
+                } else {
+                    const members = JSON.parse(localStorage.getItem('demo_group_members') || '[]');
+                    userIds.forEach(uid => {
+                        if (!members.some(m => m.group_id === groupId && m.user_id === uid)) {
+                            members.push({ group_id: groupId, user_id: uid });
+                        }
+                    });
+                    localStorage.setItem('demo_group_members', JSON.stringify(members));
+                }
+            },
+
+            async getMessages(type, targetId, currentUserId) {
+                if (tursoConfig.isConnected) {
+                    if (type === 'direct') {
+                        const res = await this.executeTurso(`
+                            SELECT m.*, u.name as sender_name, u.country as sender_country, u.avatar as sender_avatar
+                            FROM messages m
+                            LEFT JOIN users u ON m.sender_id = u.id
+                            WHERE m.group_id IS NULL 
+                              AND ((m.sender_id = ? AND m.receiver_id = ?) OR (m.sender_id = ? AND m.receiver_id = ?))
+                            ORDER BY m.id ASC
+                        `, [currentUserId, targetId, targetId, currentUserId]);
+                        return res.rows;
+                    } else {
+                        const res = await this.executeTurso(`
+                            SELECT m.*, u.name as sender_name, u.country as sender_country, u.avatar as sender_avatar
+                            FROM messages m
+                            LEFT JOIN users u ON m.sender_id = u.id
+                            WHERE m.group_id = ?
+                            ORDER BY m.id ASC
+                        `, [targetId]);
+                        return res.rows;
+                    }
+                } else {
+                    const messages = JSON.parse(localStorage.getItem('demo_messages') || '[]');
+                    const users = JSON.parse(localStorage.getItem('demo_users') || '[]');
+                    let filtered = [];
+                    if (type === 'direct') {
+                        filtered = messages.filter(m => 
+                            !m.group_id && 
+                            ((m.sender_id === currentUserId && m.receiver_id === targetId) ||
+                             (m.sender_id === targetId && m.receiver_id === currentUserId))
+                        );
+                    } else {
+                        filtered = messages.filter(m => m.group_id === targetId);
+                    }
+                    return filtered.map(m => {
+                        const sender = users.find(u => u.id === m.sender_id);
+                        return {
+                            ...m,
+                            sender_name: sender ? sender.name : 'ไม่ทราบชื่อ',
+                            sender_country: sender ? sender.country : '',
+                            sender_avatar: sender ? sender.avatar : null
+                        };
+                    });
+                }
+            },
+
+            async sendMessage(senderId, type, targetId, content, msgType = 'text', fileName = null, fileData = null) {
+                const now = new Date().toISOString();
+                const receiverId = type === 'direct' ? targetId : null;
+                const groupId = type === 'group' ? targetId : null;
+
+                if (tursoConfig.isConnected) {
+                    await this.executeTurso(
+                        'INSERT INTO messages (sender_id, receiver_id, group_id, content, msg_type, file_name, file_data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                        [senderId, receiverId, groupId, content, msgType, fileName, fileData, now]
+                    );
+                } else {
+                    const messages = JSON.parse(localStorage.getItem('demo_messages') || '[]');
+                    messages.push({
+                        id: Date.now(),
+                        sender_id: senderId,
+                        receiver_id: receiverId,
+                        group_id: groupId,
+                        content,
+                        msg_type: msgType,
+                        file_name: fileName,
+                        file_data: fileData,
+                        created_at: now
+                    });
+                    localStorage.setItem('demo_messages', JSON.stringify(messages));
+                }
+            }
+        };
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            initEmojiGrid();
+            lucide.createIcons();
+            DB.initLocalDemoData();
+
+            if (tursoConfig.url && tursoConfig.token) {
+                document.getElementById('turso-url').value = tursoConfig.url;
+                document.getElementById('turso-token').value = tursoConfig.token;
+                try {
+                    await DB.initTursoSchema();
+                    tursoConfig.isConnected = true;
+                    updateDbStatusUI(true);
+                } catch (e) {
+                    console.warn('Auto-connect Turso failed:', e);
+                    tursoConfig.isConnected = false;
+                    updateDbStatusUI(false);
+                }
+            } else {
+                updateDbStatusUI(false);
+            }
+        });
+
+        function initEmojiGrid() {
+            const grid = document.getElementById('emoji-grid');
+            grid.innerHTML = EMOJI_LIST.map(emoji => `
+                <button type="button" onclick="insertEmoji('${emoji}')" class="p-1.5 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center">
+                    ${emoji}
+                </button>
+            `).join('');
+        }
+
+        function toggleEmojiPicker() {
+            const picker = document.getElementById('emoji-picker');
+            picker.classList.toggle('hidden');
+        }
+
+        function insertEmoji(emoji) {
+            const input = document.getElementById('message-input');
+            input.value += emoji;
+            input.focus();
+        }
+
+        function updateDbStatusUI(connected) {
+            const dot = document.getElementById('db-status-dot');
+            const text = document.getElementById('db-status-text');
+            const badge = document.getElementById('sidebar-db-badge');
+
+            if (connected) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = 'เชื่อมต่อ Turso Database แล้ว';
+                badge.textContent = 'Turso Cloud DB';
+                badge.className = 'font-medium text-emerald-400';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = 'โหมดจำลองฐานข้อมูล (Local)';
+                badge.textContent = 'Local Demo DB';
+                badge.className = 'font-medium text-amber-400';
+            }
+        }
+
+        // --- Profile Modal Handlers ---
+        function openProfileModal() {
+            if (!currentUser) return;
+            tempAvatarData = currentUser.avatar || null;
+            document.getElementById('edit-profile-name').value = currentUser.name;
+            document.getElementById('edit-profile-country').value = currentUser.country;
+            updateProfilePreviewUI();
+            document.getElementById('profile-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateProfilePreviewUI() {
+            const container = document.getElementById('profile-preview-container');
+            const nameVal = document.getElementById('edit-profile-name').value || currentUser.name;
+            container.innerHTML = renderAvatarHtml(nameVal, tempAvatarData);
+        }
+
+        async function handleAvatarFileChange(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                tempAvatarData = await compressImage(file, 250, 0.8);
+                updateProfilePreviewUI();
+            } catch (err) {
+                showToast('ไม่สามารถประมวลผลรูปภาพได้', 'error');
+            }
+            e.target.value = '';
+        }
+
+        function clearAvatarPreview() {
+            tempAvatarData = null;
+            updateProfilePreviewUI();
+        }
+
+        async function handleSaveProfile(e) {
+            e.preventDefault();
+            const newName = document.getElementById('edit-profile-name').value.trim();
+            const newCountry = document.getElementById('edit-profile-country').value;
+            if (!newName) return;
+
+            const btn = document.getElementById('btn-save-profile');
+            btn.disabled = true;
+            btn.textContent = 'กำลังบันทึก...';
+
+            try {
+                await DB.updateUserProfile(currentUser.id, newName, newCountry, tempAvatarData);
+                currentUser.name = newName;
+                currentUser.country = newCountry;
+                currentUser.avatar = tempAvatarData;
+
+                updateCurrentUserUI();
+                await loadSidebarData();
+                if (activeChat) await renderMessages(false);
+
+                closeModal('profile-modal');
+                showToast('อัปเดตข้อมูลโปรไฟล์เรียบร้อยแล้ว!', 'success');
+            } catch (err) {
+                showToast('บันทึกโปรไฟล์ไม่สำเร็จ: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'บันทึกโปรไฟล์';
+            }
+        }
+
+        function updateCurrentUserUI() {
+            document.getElementById('current-user-name').textContent = currentUser.name;
+            document.getElementById('current-user-country').querySelector('span').textContent = currentUser.country;
+            document.getElementById('current-user-avatar').innerHTML = renderAvatarHtml(currentUser);
+        }
+
+        // --- Turso Config Modal Handlers ---
+        function openTursoModal() {
+            document.getElementById('turso-modal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        async function saveTursoConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('turso-url').value.trim();
+            const token = document.getElementById('turso-token').value.trim();
+            const btn = document.getElementById('btn-save-turso');
+
+            if (!url || !token) {
+                showToast('กรุณากรอก URL และ Token ให้ครบถ้วน', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>กำลังเชื่อมต่อ...</span>';
+
+            try {
+                tursoConfig.url = url;
+                tursoConfig.token = token;
+                await DB.initTursoSchema();
+                
+                tursoConfig.isConnected = true;
+                localStorage.setItem('turso_url', url);
+                localStorage.setItem('turso_token', token);
+                
+                updateDbStatusUI(true);
+                closeModal('turso-modal');
+                showToast('เชื่อมต่อ Turso Database และอัปเดตตารางสำเร็จ!', 'success');
+
+                if (currentUser) {
+                    handleLogout();
+                    showToast('กรุณาเข้าสู่ระบบหรือสร้างบัญชีใหม่บนฐานข้อมูล Turso', 'info');
+                }
+            } catch (err) {
+                tursoConfig.isConnected = false;
+                updateDbStatusUI(false);
+                showToast(`เชื่อมต่อไม่สำเร็จ: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i><span>เชื่อมต่อและอัปเดตตาราง</span>';
+                lucide.createIcons();
+            }
+        }
+
+        function disconnectTurso() {
+            tursoConfig.url = '';
+            tursoConfig.token = '';
+            tursoConfig.isConnected = false;
+            localStorage.removeItem('turso_url');
+            localStorage.removeItem('turso_token');
+            document.getElementById('turso-url').value = '';
+            document.getElementById('turso-token').value = '';
+            updateDbStatusUI(false);
+            closeModal('turso-modal');
+            showToast('สลับกลับมาใช้โหมดจำลอง (Local) แล้ว', 'info');
+            if (currentUser) handleLogout();
+        }
+
+        // --- Auth Handlers ---
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'flex-1 py-2 text-sm font-medium rounded-lg bg-slate-800 text-indigo-400 shadow-sm transition-all';
+                tabReg.className = 'flex-1 py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'flex-1 py-2 text-sm font-medium rounded-lg bg-slate-800 text-indigo-400 shadow-sm transition-all';
+                tabLogin.className = 'flex-1 py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all';
+            }
+        }
+
+        function fillDemoLogin() {
+            if (tursoConfig.isConnected) {
+                showToast('คุณกำลังเชื่อมต่อ Turso จริง กรุณาสร้างบัญชีใหม่ก่อนใช้งาน', 'info');
+                switchAuthTab('register');
+                return;
+            }
+            document.getElementById('login-email').value = 'thanathorn@example.com';
+            document.getElementById('login-password').value = '123';
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const country = document.getElementById('reg-country').value;
+
+            try {
+                const user = await DB.registerUser(name, email, password, country);
+                showToast('สร้างบัญชีผู้ใช้สำเร็จ!', 'success');
+                enterChatApp(user);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const user = await DB.loginUser(email, password);
+                showToast(`ยินดีต้อนรับคุณ ${user.name}`, 'success');
+                enterChatApp(user);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            activeChat = null;
+            if (pollingInterval) clearInterval(pollingInterval);
+            document.getElementById('chat-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+        }
+
+        // --- Main Chat Application Logic ---
+        async function enterChatApp(user) {
+            currentUser = user;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+
+            updateCurrentUserUI();
+
+            document.getElementById('chat-empty-state').classList.remove('hidden');
+            document.getElementById('active-chat-container').classList.add('hidden');
+
+            await loadSidebarData();
+
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = setInterval(async () => {
+                if (currentUser) {
+                    await loadSidebarData();
+                    if (activeChat) {
+                        await renderMessages(false);
+                    }
+                }
+            }, 4000);
+        }
+
+        async function loadSidebarData() {
+            try {
+                allUsers = await DB.getAllUsers();
+                userGroups = await DB.getUserGroups(currentUser.id);
+                renderSidebarLists();
+            } catch (err) {
+                console.error('Error loading sidebar:', err);
+            }
+        }
+
+        function renderSidebarLists() {
+            const keyword = document.getElementById('search-chat').value.toLowerCase().trim();
+            
+            // 1. Render Groups
+            const groupListEl = document.getElementById('group-list');
+            const filteredGroups = userGroups.filter(g => g.name.toLowerCase().includes(keyword));
+            document.getElementById('group-count').textContent = filteredGroups.length;
+
+            if (filteredGroups.length === 0) {
+                groupListEl.innerHTML = `<p class="text-xs text-slate-500 px-2 py-2">ยังไม่มีกลุ่มสนทนา</p>`;
+            } else {
+                groupListEl.innerHTML = filteredGroups.map(g => {
+                    const isActive = activeChat && activeChat.type === 'group' && activeChat.id === g.id;
+                    return `
+                        <button onclick="selectChat('group', ${g.id}, '${escapeHtml(g.name)}')" 
+                            class="w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all ${isActive ? 'bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 font-medium' : 'hover:bg-slate-800/60 text-slate-300 border border-transparent'}">
+                            <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm truncate">${escapeHtml(g.name)}</p>
+                                <p class="text-[11px] text-slate-500 truncate">กลุ่มสนทนา</p>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 2. Render Other Users
+            const userListEl = document.getElementById('user-list');
+            const otherUsers = allUsers.filter(u => u.id !== currentUser.id && (u.name.toLowerCase().includes(keyword) || u.country.toLowerCase().includes(keyword)));
+            document.getElementById('user-count').textContent = otherUsers.length;
+
+            if (otherUsers.length === 0) {
+                userListEl.innerHTML = `<p class="text-xs text-slate-500 px-2 py-2">ไม่พบผู้ใช้งานอื่นในระบบ</p>`;
+            } else {
+                userListEl.innerHTML = otherUsers.map(u => {
+                    const isActive = activeChat && activeChat.type === 'direct' && activeChat.id === u.id;
+                    return `
+                        <button onclick="selectChat('direct', ${u.id}, '${escapeHtml(u.name)}', '${escapeHtml(u.country)}')" 
+                            class="w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all ${isActive ? 'bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 font-medium' : 'hover:bg-slate-800/60 text-slate-300 border border-transparent'}">
+                            <div class="w-10 h-10 rounded-full bg-emerald-600/20 text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ring-1 ring-slate-700">
+                                ${renderAvatarHtml(u)}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm truncate">${escapeHtml(u.name)}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(u.country)}</p>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        async function selectChat(type, id, name, subtitle = '') {
+            activeChat = { type, id, name, subtitle };
+
+            const sidebar = document.getElementById('sidebar');
+            const chatArea = document.getElementById('chat-area');
+            sidebar.classList.add('hidden', 'md:flex');
+            chatArea.classList.remove('hidden');
+            chatArea.classList.add('flex');
+
+            document.getElementById('chat-empty-state').classList.add('hidden');
+            document.getElementById('active-chat-container').classList.remove('hidden');
+            document.getElementById('chat-header-title').textContent = name;
+            document.getElementById('emoji-picker').classList.add('hidden');
+
+            const avatarEl = document.getElementById('chat-header-avatar');
+            const inviteBtn = document.getElementById('btn-invite-member');
+
+            if (type === 'group') {
+                avatarEl.className = 'w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0';
+                avatarEl.innerHTML = '<i data-lucide="users" class="w-5 h-5"></i>';
+                inviteBtn.classList.remove('hidden');
+                
+                const members = await DB.getGroupMembers(id);
+                const memberNames = members.map(m => m.name).join(', ');
+                document.getElementById('chat-header-subtitle').textContent = `สมาชิก (${members.length} คน): ${memberNames}`;
+            } else {
+                const targetUser = allUsers.find(u => u.id === id);
+                avatarEl.className = 'w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden ring-2 ring-slate-800';
+                avatarEl.innerHTML = renderAvatarHtml(targetUser || name);
+                inviteBtn.classList.add('hidden');
+                document.getElementById('chat-header-subtitle').textContent = `ประเทศ: ${subtitle}`;
+            }
+
+            renderSidebarLists();
+            await renderMessages(true);
+            lucide.createIcons();
+        }
+
+        function closeMobileChat() {
+            activeChat = null;
+            const sidebar = document.getElementById('sidebar');
+            const chatArea = document.getElementById('chat-area');
+            sidebar.classList.remove('hidden');
+            chatArea.classList.add('hidden');
+            chatArea.classList.remove('flex');
+            renderSidebarLists();
+        }
+
+        function openImageLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('image-lightbox').classList.remove('hidden');
+        }
+
+        async function renderMessages(scrollToBottom = true) {
+            if (!activeChat) return;
+            const container = document.getElementById('messages-container');
+            
+            try {
+                const messages = await DB.getMessages(activeChat.type, activeChat.id, currentUser.id);
+                
+                if (messages.length === 0) {
+                    container.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-slate-500 text-xs">
+                            <p>ยังไม่มีข้อความในการสนทนานี้</p>
+                            <p class="mt-1">เริ่มพิมพ์ข้อความ ส่งรูปภาพ หรือแนบไฟล์ได้เลย!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = messages.map(msg => {
+                    const isMine = msg.sender_id === currentUser.id;
+                    const timeStr = new Date(msg.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    const msgType = msg.msg_type || 'text';
+
+                    // สร้างเนื้อหาตามประเภทข้อความ (text / image / file)
+                    let bubbleBodyHtml = '';
+                    if (msgType === 'image' && msg.file_data) {
+                        bubbleBodyHtml = `
+                            <div class="space-y-1.5">
+                                <img src="${msg.file_data}" alt="${escapeHtml(msg.file_name || 'image')}" onclick="openImageLightbox('${msg.file_data}')" class="max-w-full max-h-64 rounded-xl cursor-zoom-in object-cover border border-white/10">
+                                ${msg.content ? `<p class="text-sm break-words pt-1">${escapeHtml(msg.content)}</p>` : ''}
+                            </div>
+                        `;
+                    } else if (msgType === 'file' && msg.file_data) {
+                        bubbleBodyHtml = `
+                            <a href="${msg.file_data}" download="${escapeHtml(msg.file_name || 'attachment')}" class="flex items-center gap-3 p-2.5 rounded-xl ${isMine ? 'bg-indigo-700/60 hover:bg-indigo-700 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'} transition-colors">
+                                <div class="w-9 h-9 rounded-lg ${isMine ? 'bg-indigo-500/40' : 'bg-slate-700'} flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                                <div class="min-w-0 flex-1 text-left">
+                                    <p class="text-xs font-medium truncate">${escapeHtml(msg.file_name || 'ไฟล์แนบ')}</p>
+                                    <p class="text-[10px] opacity-75">คลิกเพื่อดาวน์โหลดไฟล์</p>
+                                </div>
+                                <i data-lucide="download" class="w-4 h-4 shrink-0 opacity-80"></i>
+                            </a>
+                        `;
+                    } else {
+                        bubbleBodyHtml = `<div class="text-sm break-words leading-relaxed">${escapeHtml(msg.content)}</div>`;
+                    }
+
+                    if (isMine) {
+                        return `
+                            <div class="flex flex-col items-end">
+                                <div class="max-w-[80%] sm:max-w-[65%] bg-indigo-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-md shadow-indigo-950/50">
+                                    ${bubbleBodyHtml}
+                                </div>
+                                <span class="text-[10px] text-slate-500 mt-1 px-1">${timeStr}</span>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="flex items-end gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden mb-4 ring-1 ring-slate-700">
+                                    ${renderAvatarHtml(msg.sender_name, msg.sender_avatar)}
+                                </div>
+                                <div class="flex flex-col items-start max-w-[75%] sm:max-w-[60%]">
+                                    ${activeChat.type === 'group' ? `<span class="text-[11px] font-medium text-slate-400 mb-1 px-1">${escapeHtml(msg.sender_name)} • ${escapeHtml(msg.sender_country || '')}</span>` : ''}
+                                    <div class="bg-slate-900 border border-slate-800 text-slate-100 px-4 py-2.5 rounded-2xl rounded-tl-sm shadow-md">
+                                        ${bubbleBodyHtml}
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 mt-1 px-1">${timeStr}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+
+                lucide.createIcons();
+
+                if (scrollToBottom) {
+                    container.scrollTop = container.scrollHeight;
+                }
+            } catch (err) {
+                console.error('Render messages error:', err);
+            }
+        }
+
+        async function refreshMessages() {
+            await renderMessages(true);
+            showToast('อัปเดตข้อความล่าสุดแล้ว', 'info');
+        }
+
+        async function handleSendMessage(e) {
+            e.preventDefault();
+            if (!activeChat) return;
+
+            const input = document.getElementById('message-input');
+            const content = input.value.trim();
+            if (!content) return;
+
+            input.value = '';
+            document.getElementById('emoji-picker').classList.add('hidden');
+
+            try {
+                await DB.sendMessage(currentUser.id, activeChat.type, activeChat.id, content, 'text', null, null);
+                await renderMessages(true);
+            } catch (err) {
+                showToast('ส่งข้อความไม่สำเร็จ: ' + err.message, 'error');
+            }
+        }
+
+        // --- Attachment Upload Handler (รูปภาพ & ไฟล์แนบ) ---
+        async function handleAttachmentUpload(e, type) {
+            const file = e.target.files[0];
+            if (!file || !activeChat) return;
+
+            // จำกัดขนาดไฟล์ไม่เกิน 1.5 MB เพื่อความเสถียรของฐานข้อมูล
+            if (type === 'file' && file.size > 1.5 * 1024 * 1024) {
+                showToast('ขนาดไฟล์ต้องไม่เกิน 1.5 MB', 'error');
+                e.target.value = '';
+                return;
+            }
+
+            try {
+                showToast(type === 'image' ? 'กำลังอัปโหลดรูปภาพ...' : 'กำลังอัปโหลดไฟล์...', 'info');
+                let fileData = null;
+
+                if (type === 'image') {
+                    fileData = await compressImage(file, 800, 0.75);
+                } else {
+                    fileData = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                await DB.sendMessage(currentUser.id, activeChat.type, activeChat.id, '', type, file.name, fileData);
+                await renderMessages(true);
+                showToast(type === 'image' ? 'ส่งรูปภาพสำเร็จ' : 'ส่งไฟล์แนบสำเร็จ', 'success');
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการส่งไฟล์: ' + err.message, 'error');
+            } finally {
+                e.target.value = '';
+            }
+        }
+
+        // --- Group Creation & Invitation ---
+        function openCreateGroupModal() {
+            const listEl = document.getElementById('create-group-members-list');
+            const otherUsers = allUsers.filter(u => u.id !== currentUser.id);
+
+            if (otherUsers.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 p-2">ยังไม่มีผู้ใช้งานคนอื่นให้เชิญ</p>`;
+            } else {
+                listEl.innerHTML = otherUsers.map(u => `
+                    <label class="flex items-center gap-3 p-2 hover:bg-slate-900 rounded-xl cursor-pointer transition-colors">
+                        <input type="checkbox" name="group-member" value="${u.id}" class="w-4 h-4 text-indigo-600 bg-slate-950 rounded border-slate-700 focus:ring-indigo-500">
+                        <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                            ${renderAvatarHtml(u)}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-slate-200 truncate">${escapeHtml(u.name)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(u.country)}</p>
+                        </div>
+                    </label>
+                `).join('');
+            }
+
+            document.getElementById('new-group-name').value = '';
+            document.getElementById('create-group-modal').classList.remove('hidden');
+        }
+
+        async function handleCreateGroup(e) {
+            e.preventDefault();
+            const groupName = document.getElementById('new-group-name').value.trim();
+            const checkboxes = document.querySelectorAll('input[name="group-member"]:checked');
+            const invitedIds = Array.from(checkboxes).map(cb => Number(cb.value));
+
+            if (!groupName) return;
+
+            try {
+                const newGroup = await DB.createGroup(groupName, currentUser.id, invitedIds);
+                closeModal('create-group-modal');
+                showToast(`สร้างกลุ่ม "${groupName}" สำเร็จ!`, 'success');
+                await loadSidebarData();
+                selectChat('group', newGroup.id, newGroup.name);
+            } catch (err) {
+                showToast('สร้างกลุ่มไม่สำเร็จ: ' + err.message, 'error');
+            }
+        }
+
+        async function openInviteModal() {
+            if (!activeChat || activeChat.type !== 'group') return;
+            
+            const currentMembers = await DB.getGroupMembers(activeChat.id);
+            const memberIds = currentMembers.map(m => m.id);
+            const uninvitedUsers = allUsers.filter(u => !memberIds.includes(u.id));
+
+            const listEl = document.getElementById('invite-members-list');
+            if (uninvitedUsers.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 p-3 text-center">ผู้ใช้ทุกคนในระบบอยู่ในกลุ่มนี้เรียบร้อยแล้ว</p>`;
+            } else {
+                listEl.innerHTML = uninvitedUsers.map(u => `
+                    <label class="flex items-center gap-3 p-2 hover:bg-slate-900 rounded-xl cursor-pointer transition-colors">
+                        <input type="checkbox" name="invite-member" value="${u.id}" class="w-4 h-4 text-indigo-600 bg-slate-950 rounded border-slate-700 focus:ring-indigo-500">
+                        <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                            ${renderAvatarHtml(u)}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-slate-200 truncate">${escapeHtml(u.name)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(u.country)}</p>
+                        </div>
+                    </label>
+                `).join('');
+            }
+
+            document.getElementById('invite-modal').classList.remove('hidden');
+        }
+
+        async function handleInviteMembers(e) {
+            e.preventDefault();
+            if (!activeChat || activeChat.type !== 'group') return;
+
+            const checkboxes = document.querySelectorAll('input[name="invite-member"]:checked');
+            const selectedIds = Array.from(checkboxes).map(cb => Number(cb.value));
+
+            if (selectedIds.length === 0) {
+                closeModal('invite-modal');
+                return;
+            }
+
+            try {
+                await DB.addGroupMembers(activeChat.id, selectedIds);
+                closeModal('invite-modal');
+                showToast(`เชิญสมาชิกใหม่ ${selectedIds.length} คนเข้ากลุ่มแล้ว`, 'success');
+                selectChat('group', activeChat.id, activeChat.name);
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการเชิญสมาชิก: ' + err.message, 'error');
+            }
+        }
+
+        // --- Security Helper ---
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
