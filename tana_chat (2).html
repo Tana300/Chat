@@ -1,0 +1,1340 @@
+<!-- ... existing code ... -->
+                    <div class="relative">
+                        <i data-lucide="globe" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <select id="reg-country" required class="w-full pl-11 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm appearance-none">
+                            <option value="ไทย (Thailand)">🇹🇭 ไทย (Thailand)</option>
+                            <option value="ญี่ปุ่น (Japan)">🇯🇵 ญี่ปุ่น (Japan)</option>
+                            <option value="สหรัฐอเมริกา (USA)">🇺🇸 สหรัฐอเมริกา (USA)</option>
+                            <option value="สหราชอาณาจักร (UK)">🇬🇧 สหราชอาณาจักร (UK)</option>
+                            <option value="เกาหลีใต้ (South Korea)">🇰🇷 เกาหลีใต้ (South Korea)</option>
+                            <option value="สิงคโปร์ (Singapore)">🇸🇬 สิงคโปร์ (Singapore)</option>
+                            <option value="ออสเตรเลีย (Australia)">🇦🇺 ออสเตรเลีย (Australia)</option>
+                            <option value="อื่นๆ (Other)">🌍 ประเทศอื่นๆ</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" id="btn-register-submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 mt-2">
+                    <span>ส่งรหัส OTP ยืนยันอีเมล</span>
+                    <i data-lucide="mail-check" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Email OTP Verification Form (Hidden by default) -->
+            <form id="otp-verify-form" onsubmit="handleVerifyOtpAndRegister(event)" class="space-y-4 hidden">
+                <div class="p-3.5 rounded-2xl bg-indigo-950/50 border border-indigo-500/30 text-center space-y-1">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600/30 text-indigo-300 flex items-center justify-center mx-auto mb-1">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-xs font-semibold text-indigo-300">ยืนยันความเป็นเจ้าของอีเมล</p>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        ระบบได้ส่งรหัส OTP (ตัวเลข 4 หลัก) ไปยัง <span id="otp-target-email" class="font-semibold text-white"></span> เรียบร้อยแล้ว
+                    </p>
+                    <div id="otp-demo-hint" class="hidden mt-2 pt-2 border-t border-indigo-500/20 text-[11px] text-amber-300"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-2 text-center">กรอกรหัส PIN 4 หลักที่ได้รับ</label>
+                    <div class="flex items-center justify-center gap-3" id="otp-inputs-wrapper">
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input w-12 h-14 text-center text-xl font-bold bg-slate-950 border border-slate-700 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" required>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input w-12 h-14 text-center text-xl font-bold bg-slate-950 border border-slate-700 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" required>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input w-12 h-14 text-center text-xl font-bold bg-slate-950 border border-slate-700 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" required>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input w-12 h-14 text-center text-xl font-bold bg-slate-950 border border-slate-700 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" required>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-verify-otp-submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                    <span>ยืนยัน OTP และสร้างบัญชี</span>
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                </button>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <button type="button" onclick="cancelOtpVerification()" class="text-slate-400 hover:text-slate-200 flex items-center gap-1">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>แก้ไขอีเมล</span>
+                    </button>
+                    <button type="button" id="btn-resend-otp" onclick="resendRegistrationOtp()" class="text-indigo-400 hover:text-indigo-300 font-medium">
+                        ส่งรหัส OTP อีกครั้ง
+                    </button>
+                </div>
+            </form>
+
+            <!-- Footer / Turso & Email Config Trigger -->
+            <div class="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-400">
+                <button type="button" onclick="openTursoModal()" class="text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1.5 transition-colors py-1">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <span>ตั้งค่า Turso DB</span>
+                </button>
+                <span class="text-slate-700">•</span>
+                <button type="button" onclick="openEmailServiceModal()" class="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1.5 transition-colors py-1">
+                    <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                    <span>ตั้งค่าส่งอีเมล (OTP / แจ้งเตือน)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+<!-- ... existing code ... -->
+            <!-- Action Buttons (ค้นหา & สร้างกลุ่ม & ค้นหากลุ่มสาธารณะ & เพิ่มเพื่อน) -->
+            <div class="p-2.5 sm:p-3 border-b border-slate-800/80 flex items-center gap-1.5 bg-slate-900/50 min-w-0">
+                <div class="relative flex-1 min-w-0">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-chat" oninput="renderSidebarLists()" placeholder="ค้นหาเพื่อน/กลุ่ม..." class="w-full pl-8 sm:pl-9 pr-2 py-2 bg-slate-950/80 border border-slate-800 text-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all placeholder:text-slate-600">
+                </div>
+                <button type="button" onclick="openAddFriendModal()" title="เพิ่มเพื่อนและคำขอเป็นเพื่อน" class="relative p-2 sm:px-2.5 sm:py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs font-medium flex items-center gap-1 shrink-0 transition-all">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span class="hidden xl:inline">เพิ่มเพื่อน</span>
+                    <span id="friend-req-badge" class="hidden absolute -top-1.5 -right-1.5 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow">0</span>
+                </button>
+                <button type="button" onclick="openExploreGroupsModal()" title="ค้นหาและเข้าร่วมกลุ่มสาธารณะ" class="p-2 sm:px-2.5 sm:py-2 bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/30 text-sky-400 rounded-xl text-xs font-medium flex items-center gap-1 shrink-0 transition-all">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
+                    <span class="hidden xl:inline">กลุ่มสาธารณะ</span>
+                </button>
+                <button type="button" onclick="openCreateGroupModal()" title="สร้างกลุ่มสนทนา" class="p-2 sm:px-2.5 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium flex items-center gap-1 shrink-0 shadow-md shadow-indigo-600/20 transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden xl:inline">สร้างกลุ่ม</span>
+                </button>
+            </div>
+<!-- ... existing code ... -->
+                <!-- Message Input Form -->
+                <form onsubmit="handleSendMessage(event)" class="p-1.5 sm:p-3.5 lg:px-6 bg-slate-900 border-t border-slate-800 flex items-end gap-1 sm:gap-2 shrink-0 w-full max-w-full min-w-0">
+                    <!-- Attachment & Emoji Buttons -->
+                    <div class="flex items-center gap-0.5 shrink-0 pb-0.5">
+                        <button type="button" id="btn-attach-emoji" onclick="toggleEmojiPicker()" title="แทรกอีโมจิ" class="p-1.5 sm:p-2.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-xl transition-colors shrink-0">
+                            <i data-lucide="smile" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                        <button type="button" id="btn-attach-image" onclick="document.getElementById('chat-image-input').click()" title="ส่งรูปภาพ (สูงสุด 20 MB)" class="p-1.5 sm:p-2.5 text-slate-400 hover:text-emerald-400 hover:bg-slate-800 rounded-xl transition-colors shrink-0">
+                            <i data-lucide="image" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                        <button type="button" id="btn-attach-video" onclick="document.getElementById('chat-video-input').click()" title="ส่งวิดีโอ (สูงสุด 20 MB)" class="p-1.5 sm:p-2.5 text-slate-400 hover:text-purple-400 hover:bg-slate-800 rounded-xl transition-colors shrink-0">
+                            <i data-lucide="video" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                        <button type="button" id="btn-attach-file" onclick="document.getElementById('chat-file-input').click()" title="แนบไฟล์ (สูงสุด 20 MB)" class="p-1.5 sm:p-2.5 text-slate-400 hover:text-sky-400 hover:bg-slate-800 rounded-xl transition-colors shrink-0">
+                            <i data-lucide="paperclip" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Multiline Textarea Input -->
+                    <textarea id="message-input" rows="1" enterkeyhint="send" onkeydown="handleMessageKeydown(event)" oninput="autoResizeTextarea(this)" placeholder="พิมพ์ข้อความ..." class="flex-1 min-w-0 w-full px-2.5 sm:px-4 py-2 sm:py-2.5 bg-slate-950 border border-slate-800 text-slate-100 focus:border-indigo-500 rounded-2xl text-sm focus:outline-none transition-all placeholder:text-slate-600 resize-none max-h-32 leading-relaxed"></textarea>
+
+                    <!-- ปุ่มลัดขึ้นบรรทัดใหม่ -->
+                    <button type="button" onpointerdown="event.preventDefault(); insertNewLine();" title="ขึ้นบรรทัดใหม่" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 text-slate-200 border border-slate-700 rounded-xl transition-colors shrink-0 mb-0.5 flex items-center justify-center touch-manipulation">
+                        <i data-lucide="corner-down-left" class="w-4 h-4 pointer-events-none"></i>
+                    </button>
+                    
+                    <!-- Send Button with Sending Effect -->
+                    <button type="submit" id="btn-send-message" class="p-2 sm:px-5 sm:py-2.5 bg-indigo-600 hover:bg-indigo-500 active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed text-white rounded-2xl font-medium text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 transition-all shrink-0 mb-0.5">
+                        <span id="btn-send-label" class="hidden sm:inline">ส่งข้อความ</span>
+                        <span id="btn-send-icon-wrap" class="flex items-center justify-center">
+                            <i id="btn-send-icon" data-lucide="send" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+<!-- ... existing code ... -->
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-950/50 border border-slate-800/80 cursor-pointer hover:bg-slate-800/40 transition-colors">
+                        <div class="pr-3">
+                            <p class="text-xs font-medium text-slate-200">เสียงแจ้งเตือนและเสียงเรียกเข้า (Notification & Ringtone)</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">เล่นเสียงกระดิ่งเมื่อมีข้อความเข้า หรือเสียงเรียกเข้าเมื่อมีสายโทรเข้า</p>
+                        </div>
+                        <input type="checkbox" id="toggle-notif-sound" onchange="saveNotificationPrefs()" class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                    </label>
+
+                    <div class="p-3 rounded-2xl bg-indigo-950/25 border border-indigo-500/30 space-y-2.5">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div class="pr-3">
+                                <p class="text-xs font-medium text-indigo-300 flex items-center gap-1.5">
+                                    <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                                    <span>การแจ้งเตือนแบบอ้อมทางอีเมล (Email Notification)</span>
+                                </p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">ส่งอีเมลแจ้งเตือนไปยัง <span id="notif-user-email-display" class="text-slate-200 font-medium"></span> เมื่อมีข้อความ/รูป/วิดีโอ/ไฟล์/สายโทรเข้า</p>
+                            </div>
+                            <input type="checkbox" id="toggle-notif-email" onchange="saveNotificationPrefs()" class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500">
+                        </label>
+                        <div class="flex items-center justify-between pt-2 border-t border-indigo-500/20">
+                            <span id="email-service-status-badge" class="text-[11px] text-slate-400">สถานะตัวส่งอีเมล: โหมดจำลองในเบราว์เซอร์</span>
+                            <button type="button" onclick="closeModal('notification-modal'); openEmailServiceModal();" class="text-[11px] text-amber-400 hover:text-amber-300 font-medium underline">
+                                ตั้งค่า API ส่งอีเมลจริง
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="sendTestNotification()" class="px-3.5 py-2 text-xs font-medium text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        <span>ทดสอบการแจ้งเตือน</span>
+                    </button>
+                    <button type="button" onclick="closeModal('notification-modal')" class="px-5 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-600/20">
+                        เสร็จสิ้น
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: EMAIL DELIVERY SERVICE CONFIG (ตั้งค่าส่งอีเมลจริงสำหรับ OTP และการแจ้งเตือนทางอีเมล)
+         ========================================== -->
+    <div id="email-service-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="mail" class="w-5 h-5 text-amber-400"></i>
+                    <span>ตั้งค่าระบบส่งอีเมล (OTP & แจ้งเตือน)</span>
+                </h3>
+                <button type="button" onclick="closeModal('email-service-modal')" class="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEmailServiceConfig(event)" class="p-5 space-y-4 overflow-y-auto">
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 leading-relaxed space-y-1">
+                    <p class="font-semibold text-indigo-300">เชื่อมต่อ EmailJS หรือ Custom Webhook (ไม่บังคับ)</p>
+                    <p class="text-slate-400">รองรับการส่งอีเมลจริงผ่าน <strong>EmailJS</strong> (พารามิเตอร์: <code class="text-amber-300">to_email</code>, <code class="text-amber-300">subject</code>, <code class="text-amber-300">message</code>, <code class="text-amber-300">otp_code</code>) หรือ Custom Webhook URL หากเว้นว่างไว้ระบบจะแสดงรหัส OTP และตัวอย่างอีเมลให้บนหน้าจออัตโนมัติ</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">รูปแบบการเชื่อมต่อ</label>
+                    <select id="email-provider-type" onchange="toggleEmailProviderFields()" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="builtin">โหมดทดสอบในเบราว์เซอร์ (แสดง OTP และแจ้งเตือนจำลองทันที)</option>
+                        <option value="emailjs">EmailJS REST API (ส่งเข้ากล่องจดหมายจริงฟรี)</option>
+                        <option value="webhook">Custom HTTP POST Webhook URL</option>
+                    </select>
+                </div>
+
+                <div id="emailjs-fields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">EmailJS Service ID</label>
+                        <input type="text" id="emailjs-service-id" placeholder="service_xxxxxxx" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">EmailJS Template ID</label>
+                        <input type="text" id="emailjs-template-id" placeholder="template_xxxxxxx" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">EmailJS Public Key</label>
+                        <input type="text" id="emailjs-public-key" placeholder="xxxxxxxxxxxxxxx" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div id="webhook-fields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Webhook Endpoint URL (POST JSON)</label>
+                        <input type="url" id="email-webhook-url" placeholder="https://your-api.com/send-email" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('email-service-modal')" class="px-4 py-2 text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-xl">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-600/20">
+                        บันทึกการตั้งค่าอีเมล
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: EXPLORE PUBLIC GROUPS (ค้นหาและเข้าร่วมกลุ่มสาธารณะ)
+         ========================================== -->
+    <div id="explore-groups-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="globe" class="w-5 h-5 text-sky-400"></i>
+                    <span>ค้นหากลุ่มสนทนาสาธารณะ</span>
+                </h3>
+                <button type="button" onclick="closeModal('explore-groups-modal')" class="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ค้นหาชื่อห้องแชทสาธารณะ</label>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-public-group-input" oninput="debouncedPublicGroupSearch()" placeholder="พิมพ์ชื่อกลุ่มสาธารณะ หรือเว้นว่างเพื่อดูทั้งหมด..." class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 placeholder:text-slate-600">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-semibold text-slate-400">รายการกลุ่มสาธารณะที่เปิดให้เข้าร่วม</label>
+                        <span id="public-groups-count" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="public-groups-results" class="max-h-72 overflow-y-auto space-y-2 border border-slate-800 rounded-xl p-2 bg-slate-950/60">
+                        <!-- Public groups rendered via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- ... existing code ... -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ชื่อกลุ่มสนทนา</label>
+                    <input type="text" id="new-group-name" required maxlength="50" placeholder="เช่น กลุ่มเพื่อนต่างประเทศ, ทีมโปรเจกต์" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ความเป็นส่วนตัวของกลุ่ม</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="new-group-visibility" value="private" checked class="peer sr-only">
+                            <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 peer-checked:border-indigo-500 peer-checked:bg-indigo-600/15 transition-all">
+                                <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+                                    <span>กลุ่มส่วนตัว</span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1 leading-snug">ผู้สร้างกลุ่มเชิญสมาชิกเข้าห้องเท่านั้น</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="new-group-visibility" value="public" class="peer sr-only">
+                            <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 peer-checked:border-sky-500 peer-checked:bg-sky-600/15 transition-all">
+                                <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                                    <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i>
+                                    <span>กลุ่มสาธารณะ</span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1 leading-snug">คนอื่นค้นหาและกดเข้าร่วมห้องได้เอง</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">เลือกเพื่อนที่ต้องการเชิญเข้ากลุ่ม</label>
+                    <div id="create-group-members-list" class="max-h-48 overflow-y-auto space-y-1.5 border border-slate-800 rounded-xl p-2 bg-slate-950/60">
+                        <!-- Friends rendered via JS -->
+                    </div>
+                </div>
+<!-- ... existing code ... -->
+                <div id="edit-group-name-section">
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ชื่อกลุ่มสนทนา</label>
+                    <input type="text" id="edit-group-name" required maxlength="50" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-70 disabled:cursor-not-allowed">
+                </div>
+
+                <div id="edit-group-visibility-section">
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">ประเภทความเป็นส่วนตัวของกลุ่ม</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="edit-group-visibility" value="private" class="peer sr-only">
+                            <div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800 peer-checked:border-indigo-500 peer-checked:bg-indigo-600/15 peer-disabled:opacity-60 transition-all">
+                                <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+                                    <span>ส่วนตัว (เฉพาะเชิญ)</span>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="edit-group-visibility" value="public" class="peer sr-only">
+                            <div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800 peer-checked:border-sky-500 peer-checked:bg-sky-600/15 peer-disabled:opacity-60 transition-all">
+                                <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                                    <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i>
+                                    <span>สาธารณะ (เข้าร่วมเองได้)</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <p id="group-readonly-notice" class="hidden text-[11px] text-slate-500 text-center flex items-center justify-center gap-1">
+                    <i data-lucide="lock" class="w-3 h-3 text-slate-500 shrink-0"></i>
+                    <span>เฉพาะผู้สร้างกลุ่มเท่านั้นที่สามารถแก้ไขข้อมูลและการตั้งค่ากลุ่มได้</span>
+                </p>
+<!-- ... existing code ... -->
+        // State สำหรับระบบแจ้งเตือน (In-App Notifications, Email Notifications & Unread Counts)
+        const DEFAULT_NOTIF_PREFS = { inApp: true, sound: true, notifyActiveChat: true, emailNotify: true };
+        let notifPrefs = (() => {
+            try {
+                const saved = JSON.parse(localStorage.getItem('tana_notif_prefs'));
+                return saved
+                    ? {
+                        inApp: saved.inApp !== false,
+                        sound: saved.sound !== false,
+                        notifyActiveChat: saved.notifyActiveChat !== false,
+                        emailNotify: saved.emailNotify !== false
+                    }
+                    : { ...DEFAULT_NOTIF_PREFS };
+            } catch (e) {
+                return { ...DEFAULT_NOTIF_PREFS };
+            }
+        })();
+
+        // State สำหรับระบบส่งอีเมลจริง (EmailJS / Webhook) และ OTP ยืนยันอีเมล
+        let emailServiceConfig = (() => {
+            try {
+                const saved = JSON.parse(localStorage.getItem('tana_email_service'));
+                return saved || { provider: 'builtin', serviceId: '', templateId: '', publicKey: '', webhookUrl: '' };
+            } catch (e) {
+                return { provider: 'builtin', serviceId: '', templateId: '', publicKey: '', webhookUrl: '' };
+            }
+        })();
+        let pendingRegistrationOtp = null; // { name, email, password, country, otpCode, expiresAt }
+        let publicGroupSearchDebounceTimer = null;
+        let lastKnownMaxMessageId = null;
+        let notifiedMessageIds = new Set();
+        let notifiedEmailCallIds = new Set();
+        let knownIncomingFriendReqIds = null;
+        let knownUserGroupIds = null;
+        let knownFriendshipsMap = null;
+        let knownGroupsSnapshot = null;
+        let lastMessageReadsMap = new Map();
+        let unreadCounts = new Map();
+        let pinnedChats = new Set();
+        let chatLastActivity = new Map();
+        let audioCtx = null;
+<!-- ... existing code ... -->
+        function openNotificationModal() {
+            const inAppEl = document.getElementById('toggle-notif-inapp');
+            const activeChatEl = document.getElementById('toggle-notif-active-chat');
+            const soundEl = document.getElementById('toggle-notif-sound');
+            const emailEl = document.getElementById('toggle-notif-email');
+            const emailDisplay = document.getElementById('notif-user-email-display');
+            const serviceBadge = document.getElementById('email-service-status-badge');
+
+            if (inAppEl) inAppEl.checked = Boolean(notifPrefs.inApp);
+            if (activeChatEl) activeChatEl.checked = Boolean(notifPrefs.notifyActiveChat);
+            if (soundEl) soundEl.checked = Boolean(notifPrefs.sound);
+            if (emailEl) emailEl.checked = Boolean(notifPrefs.emailNotify);
+            if (emailDisplay) emailDisplay.textContent = currentUser?.email || 'อีเมลของคุณ';
+            if (serviceBadge) {
+                if (emailServiceConfig.provider === 'emailjs' && emailServiceConfig.serviceId) {
+                    serviceBadge.textContent = 'สถานะตัวส่งอีเมล: เชื่อมต่อ EmailJS แล้ว';
+                    serviceBadge.className = 'text-[11px] text-emerald-400';
+                } else if (emailServiceConfig.provider === 'webhook' && emailServiceConfig.webhookUrl) {
+                    serviceBadge.textContent = 'สถานะตัวส่งอีเมล: เชื่อมต่อ Webhook แล้ว';
+                    serviceBadge.className = 'text-[11px] text-emerald-400';
+                } else {
+                    serviceBadge.textContent = 'สถานะตัวส่งอีเมล: โหมดแจ้งเตือนอัตโนมัติในเว็บ';
+                    serviceBadge.className = 'text-[11px] text-slate-400';
+                }
+            }
+
+            updateNotificationStatusUI();
+            document.getElementById('notification-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function saveNotificationPrefs() {
+            const inAppEl = document.getElementById('toggle-notif-inapp');
+            const activeChatEl = document.getElementById('toggle-notif-active-chat');
+            const soundEl = document.getElementById('toggle-notif-sound');
+            const emailEl = document.getElementById('toggle-notif-email');
+            notifPrefs = {
+                inApp: inAppEl ? inAppEl.checked : true,
+                notifyActiveChat: activeChatEl ? activeChatEl.checked : true,
+                sound: soundEl ? soundEl.checked : true,
+                emailNotify: emailEl ? emailEl.checked : true
+            };
+            try {
+                localStorage.setItem('tana_notif_prefs', JSON.stringify(notifPrefs));
+            } catch (e) {}
+            updateNotificationStatusUI();
+        }
+
+        // --- Email Delivery Helper (OTP & Indirect Email Notifications) ---
+        function openEmailServiceModal() {
+            document.getElementById('email-provider-type').value = emailServiceConfig.provider || 'builtin';
+            document.getElementById('emailjs-service-id').value = emailServiceConfig.serviceId || '';
+            document.getElementById('emailjs-template-id').value = emailServiceConfig.templateId || '';
+            document.getElementById('emailjs-public-key').value = emailServiceConfig.publicKey || '';
+            document.getElementById('email-webhook-url').value = emailServiceConfig.webhookUrl || '';
+            toggleEmailProviderFields();
+            document.getElementById('email-service-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleEmailProviderFields() {
+            const provider = document.getElementById('email-provider-type').value;
+            document.getElementById('emailjs-fields').classList.toggle('hidden', provider !== 'emailjs');
+            document.getElementById('webhook-fields').classList.toggle('hidden', provider !== 'webhook');
+        }
+
+        function saveEmailServiceConfig(e) {
+            e.preventDefault();
+            emailServiceConfig = {
+                provider: document.getElementById('email-provider-type').value,
+                serviceId: document.getElementById('emailjs-service-id').value.trim(),
+                templateId: document.getElementById('emailjs-template-id').value.trim(),
+                publicKey: document.getElementById('emailjs-public-key').value.trim(),
+                webhookUrl: document.getElementById('email-webhook-url').value.trim()
+            };
+            try {
+                localStorage.setItem('tana_email_service', JSON.stringify(emailServiceConfig));
+            } catch (err) {}
+            closeModal('email-service-modal');
+            showToast('บันทึกการตั้งค่าระบบส่งอีเมลเรียบร้อยแล้ว', 'success');
+        }
+
+        async function dispatchEmailPayload({ toEmail, toName, subject, message, otpCode = '' }) {
+            if (!toEmail) return { delivered: false, mode: 'none' };
+
+            try {
+                if (
+                    emailServiceConfig.provider === 'emailjs' &&
+                    emailServiceConfig.serviceId &&
+                    emailServiceConfig.templateId &&
+                    emailServiceConfig.publicKey
+                ) {
+                    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            service_id: emailServiceConfig.serviceId,
+                            template_id: emailServiceConfig.templateId,
+                            user_id: emailServiceConfig.publicKey,
+                            template_params: {
+                                to_email: toEmail,
+                                to_name: toName || toEmail,
+                                subject: subject,
+                                message: message,
+                                otp_code: otpCode
+                            }
+                        })
+                    });
+                    if (!res.ok) throw new Error('EmailJS API ตอบกลับผิดพลาด');
+                    return { delivered: true, mode: 'emailjs' };
+                }
+
+                if (emailServiceConfig.provider === 'webhook' && emailServiceConfig.webhookUrl) {
+                    const res = await fetch(emailServiceConfig.webhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            to_email: toEmail,
+                            to_name: toName || toEmail,
+                            subject,
+                            message,
+                            otp_code: otpCode,
+                            sent_at: new Date().toISOString()
+                        })
+                    });
+                    if (!res.ok) throw new Error('Webhook ตอบกลับผิดพลาด');
+                    return { delivered: true, mode: 'webhook' };
+                }
+            } catch (err) {
+                console.warn('External email delivery fallback to builtin:', err.message);
+            }
+
+            return { delivered: true, mode: 'builtin' };
+        }
+
+        async function triggerIndirectEmailNotification({ senderName, activityDesc, locationLabel }) {
+            if (!currentUser || !currentUser.email || !notifPrefs.emailNotify) return;
+
+            const subject = `[Tana Chat] การแจ้งเตือนใหม่จาก ${senderName}`;
+            const bodyText = `สวัสดีคุณ ${currentUser.name},\n\n${senderName} ได้${activityDesc} ใน${locationLabel}\n\nเข้าสู่ระบบ Tana Chat เพื่อดูรายละเอียดและตอบกลับได้ทันที`;
+
+            const result = await dispatchEmailPayload({
+                toEmail: currentUser.email,
+                toName: currentUser.name,
+                subject,
+                message: bodyText
+            });
+
+            if (result.mode === 'builtin') {
+                showToast(`📧 ส่งแจ้งเตือนไปยัง ${currentUser.email}: ${senderName} ${activityDesc} (${locationLabel})`, 'info');
+            }
+        }
+<!-- ... existing code ... -->
+                        const isCallNotification = (msg.msg_type || 'text') === 'call';
+
+                        // ส่งการแจ้งเตือนแบบอ้อมไปยังอีเมลที่ผู้ใช้ลงทะเบียนไว้
+                        const activityMap = {
+                            image: 'ส่งรูปภาพ',
+                            video: `ส่งวิดีโอ${msg.file_name ? ` (${msg.file_name})` : ''}`,
+                            file: `ส่งไฟล์${msg.file_name ? ` (${msg.file_name})` : ''}`,
+                            call: msg.content || 'เริ่มการโทรสนทนา',
+                            text: `ส่งข้อความ: "${(msg.content || '').slice(0, 60)}"`
+                        };
+                        const activityDesc = activityMap[msg.msg_type || 'text'] || 'ส่งข้อความใหม่';
+                        const locationLabel = isGroup ? `กลุ่ม "${groupObj ? groupObj.name : 'กลุ่มสนทนา'}"` : 'แชทส่วนตัว';
+                        triggerIndirectEmailNotification({
+                            senderName: msg.sender_name || 'ผู้ใช้งาน',
+                            activityDesc,
+                            locationLabel
+                        });
+
+                        playNotificationSound();
+                        showInAppChatNotification({
+                            title,
+                            body,
+                            senderName: msg.sender_name || title,
+                            avatar: msg.sender_avatar,
+                            chatType,
+                            targetId,
+                            badgeText: isCallNotification ? 'แตะเพื่อเข้าสาย' : 'เมื่อสักครู่',
+<!-- ... existing code ... -->
+                await this.executeTurso(`
+                    CREATE TABLE IF NOT EXISTS groups (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        created_by INTEGER NOT NULL,
+                        avatar TEXT,
+                        is_public INTEGER NOT NULL DEFAULT 0
+                    )
+                `);
+<!-- ... existing code ... -->
+                const migrations = [
+                    "ALTER TABLE users ADD COLUMN avatar TEXT",
+                    "ALTER TABLE users ADD COLUMN bio TEXT",
+                    "ALTER TABLE groups ADD COLUMN avatar TEXT",
+                    "ALTER TABLE groups ADD COLUMN is_public INTEGER NOT NULL DEFAULT 0",
+                    "ALTER TABLE messages ADD COLUMN msg_type TEXT DEFAULT 'text'",
+                    "ALTER TABLE messages ADD COLUMN file_name TEXT",
+                    "ALTER TABLE messages ADD COLUMN file_data TEXT",
+                    "ALTER TABLE messages ADD COLUMN reply_to_id INTEGER",
+                    "ALTER TABLE messages ADD COLUMN reply_to_sender TEXT",
+                    "ALTER TABLE messages ADD COLUMN reply_to_text TEXT"
+                ];
+<!-- ... existing code ... -->
+            async createGroup(name, creatorId, invitedIds = [], avatar = null, isPublic = false) {
+                this.ensureConnected();
+                const allMemberIds = Array.from(new Set([creatorId, ...invitedIds]));
+                const publicFlag = isPublic ? 1 : 0;
+                const res = await this.executeTurso(
+                    'INSERT INTO groups (name, created_by, avatar, is_public) VALUES (?, ?, ?, ?)',
+                    [name, creatorId, avatar, publicFlag]
+                );
+                const groupId = res.lastInsertRowid;
+                for (const uid of allMemberIds) {
+                    await this.executeTurso(
+                        'INSERT INTO group_members (group_id, user_id) VALUES (?, ?)',
+                        [groupId, uid]
+                    );
+                }
+                return { id: groupId, name, created_by: creatorId, avatar, is_public: publicFlag };
+            },
+
+            async updateGroupInfo(groupId, name, avatar, isPublic = 0) {
+                this.ensureConnected();
+                const publicFlag = isPublic ? 1 : 0;
+                await this.executeTurso(
+                    'UPDATE groups SET name = ?, avatar = ?, is_public = ? WHERE id = ?',
+                    [name, avatar, publicFlag, groupId]
+                );
+            },
+
+            async searchPublicGroups(query = '', userId = 0) {
+                this.ensureConnected();
+                const cleanQuery = query.trim();
+                const sql = cleanQuery
+                    ? `SELECT g.*, u.name as creator_name,
+                              (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) as member_count,
+                              (SELECT COUNT(*) FROM group_members gm2 WHERE gm2.group_id = g.id AND gm2.user_id = ?) as is_joined
+                       FROM groups g
+                       LEFT JOIN users u ON g.created_by = u.id
+                       WHERE g.is_public = 1 AND LOWER(g.name) LIKE LOWER(?)
+                       ORDER BY g.id DESC LIMIT 30`
+                    : `SELECT g.*, u.name as creator_name,
+                              (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) as member_count,
+                              (SELECT COUNT(*) FROM group_members gm2 WHERE gm2.group_id = g.id AND gm2.user_id = ?) as is_joined
+                       FROM groups g
+                       LEFT JOIN users u ON g.created_by = u.id
+                       WHERE g.is_public = 1
+                       ORDER BY g.id DESC LIMIT 30`;
+                const args = cleanQuery ? [userId, `%${cleanQuery}%`] : [userId];
+                const res = await this.executeTurso(sql, args);
+                return res.rows;
+            },
+
+            async joinPublicGroup(groupId, userId) {
+                this.ensureConnected();
+                const check = await this.executeTurso('SELECT id, is_public FROM groups WHERE id = ?', [groupId]);
+                if (check.rows.length === 0) throw new Error('ไม่พบกลุ่มสนทนานี้');
+                if (Number(check.rows[0].is_public) !== 1) {
+                    throw new Error('กลุ่มนี้เป็นกลุ่มส่วนตัว ต้องได้รับคำเชิญจากผู้สร้างกลุ่มเท่านั้น');
+                }
+                await this.executeTurso(
+                    'INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)',
+                    [groupId, userId]
+                );
+            },
+<!-- ... existing code ... -->
+                    document.getElementById('incoming-call-modal').classList.remove('hidden');
+                    lucide.createIcons();
+                    startRingtone(true);
+
+                    // ส่งการแจ้งเตือนแบบอ้อมไปยังอีเมลเมื่อมีสายโทรหรือวิดีโอคอลเข้า
+                    if (!notifiedEmailCallIds.has(foundIncoming.id)) {
+                        notifiedEmailCallIds.add(foundIncoming.id);
+                        triggerIndirectEmailNotification({
+                            senderName: foundIncoming.caller_name || displayName,
+                            activityDesc: isVideo ? 'โทรวิดีโอคอลหาคุณ' : 'โทรด้วยเสียงหาคุณ',
+                            locationLabel: isGroup ? `กลุ่ม "${foundIncoming.group_name || displayName}"` : 'แชทส่วนตัว'
+                        });
+                    }
+
+                    // แสดงป๊อปอัป Notification สายเรียกเข้าที่สามารถคลิกเพื่อรับสายและเข้าสู่ห้องโทรได้ทันที
+                    showInAppChatNotification({
+<!-- ... existing code ... -->
+        // --- Authentication & 4-Digit Email OTP Handlers ---
+        function setupOtpDigitInputs() {
+            const inputs = Array.from(document.querySelectorAll('.otp-digit-input'));
+            inputs.forEach((input, idx) => {
+                input.addEventListener('input', (e) => {
+                    const clean = e.target.value.replace(/[^0-9]/g, '');
+                    e.target.value = clean.slice(-1);
+                    if (e.target.value && idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                    }
+                });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+                        inputs[idx - 1].focus();
+                    }
+                });
+                input.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '').slice(0, 4);
+                    pasted.split('').forEach((char, i) => {
+                        if (inputs[i]) inputs[i].value = char;
+                    });
+                    const nextFocus = Math.min(pasted.length, inputs.length - 1);
+                    if (inputs[nextFocus]) inputs[nextFocus].focus();
+                });
+            });
+        }
+
+        function clearOtpInputs() {
+            document.querySelectorAll('.otp-digit-input').forEach(inp => { inp.value = ''; });
+            const first = document.querySelector('.otp-digit-input');
+            if (first) first.focus();
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('tab-login');
+            const regTab = document.getElementById('tab-register');
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const otpForm = document.getElementById('otp-verify-form');
+
+            if (otpForm) otpForm.classList.add('hidden');
+            pendingRegistrationOtp = null;
+
+            if (tab === 'login') {
+                loginTab.className = 'flex-1 py-2 text-sm font-medium rounded-lg bg-slate-800 text-indigo-400 shadow-sm transition-all';
+                regTab.className = 'flex-1 py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all';
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+            } else {
+                regTab.className = 'flex-1 py-2 text-sm font-medium rounded-lg bg-slate-800 text-indigo-400 shadow-sm transition-all';
+                loginTab.className = 'flex-1 py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all';
+                regForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        async function sendRegistrationOtpEmail(targetData) {
+            const otpCode = String(Math.floor(1000 + Math.random() * 9000));
+            pendingRegistrationOtp = {
+                ...targetData,
+                otpCode,
+                expiresAt: Date.now() + 10 * 60 * 1000 // อายุ OTP 10 นาที
+            };
+
+            const delivery = await dispatchEmailPayload({
+                toEmail: targetData.email,
+                toName: targetData.name,
+                subject: `[Tana Chat] รหัส OTP ยืนยันตัวตนของคุณคือ ${otpCode}`,
+                message: `สวัสดีคุณ ${targetData.name},\n\nรหัส PIN 4 หลักสำหรับยืนยันการสมัครสมาชิก Tana Chat ของคุณคือ: ${otpCode}\nรหัสนี้มีอายุการใช้งาน 10 นาที`,
+                otpCode
+            });
+
+            document.getElementById('otp-target-email').textContent = targetData.email;
+            const hintBox = document.getElementById('otp-demo-hint');
+            if (delivery.mode === 'builtin') {
+                hintBox.innerHTML = `รหัส OTP 4 หลักที่ส่งไปยังอีเมลของคุณคือ: <strong class="text-white text-sm tracking-widest bg-indigo-600/40 px-2 py-0.5 rounded-lg">${otpCode}</strong>`;
+                hintBox.classList.remove('hidden');
+            } else {
+                hintBox.classList.add('hidden');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            if (!tursoConfig.isConnected) {
+                showToast('กรุณาเชื่อมต่อฐานข้อมูล Turso DB ก่อนสมัครสมาชิก', 'error');
+                openTursoModal();
+                return;
+            }
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const country = document.getElementById('reg-country').value;
+
+            const btn = document.getElementById('btn-register-submit');
+            btn.disabled = true;
+
+            try {
+                // ตรวจสอบว่าอีเมลหรือชื่อผู้ใช้ซ้ำหรือไม่ก่อนส่ง OTP
+                const existingEmail = await DB.executeTurso('SELECT id FROM users WHERE LOWER(email) = LOWER(?)', [email]);
+                if (existingEmail.rows.length > 0) throw new Error('อีเมลนี้ถูกใช้งานแล้ว');
+                const existingName = await DB.executeTurso('SELECT id FROM users WHERE LOWER(name) = LOWER(?)', [name]);
+                if (existingName.rows.length > 0) throw new Error('ชื่อผู้ใช้งานนี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น');
+
+                await sendRegistrationOtpEmail({ name, email, password, country });
+
+                document.getElementById('register-form').classList.add('hidden');
+                document.getElementById('otp-verify-form').classList.remove('hidden');
+                clearOtpInputs();
+                lucide.createIcons();
+                showToast(`ส่งรหัส OTP 4 หลักไปยัง ${email} แล้ว`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function resendRegistrationOtp() {
+            if (!pendingRegistrationOtp) return;
+            const btn = document.getElementById('btn-resend-otp');
+            btn.disabled = true;
+            try {
+                await sendRegistrationOtpEmail({
+                    name: pendingRegistrationOtp.name,
+                    email: pendingRegistrationOtp.email,
+                    password: pendingRegistrationOtp.password,
+                    country: pendingRegistrationOtp.country
+                });
+                clearOtpInputs();
+                showToast('ส่งรหัส OTP 4 หลักใหม่เรียบร้อยแล้ว', 'success');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function cancelOtpVerification() {
+            pendingRegistrationOtp = null;
+            document.getElementById('otp-verify-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+        }
+
+        async function handleVerifyOtpAndRegister(e) {
+            e.preventDefault();
+            if (!pendingRegistrationOtp) {
+                showToast('เซสชันการยืนยันหมดอายุ กรุณากรอกข้อมูลสมัครสมาชิกใหม่', 'error');
+                cancelOtpVerification();
+                return;
+            }
+
+            if (Date.now() > pendingRegistrationOtp.expiresAt) {
+                showToast('รหัส OTP หมดอายุแล้ว กรุณากดส่งรหัส OTP อีกครั้ง', 'error');
+                return;
+            }
+
+            const enteredOtp = Array.from(document.querySelectorAll('.otp-digit-input')).map(inp => inp.value.trim()).join('');
+            if (enteredOtp.length !== 4) {
+                showToast('กรุณากรอกรหัส OTP ให้ครบ 4 หลัก', 'error');
+                return;
+            }
+
+            if (enteredOtp !== pendingRegistrationOtp.otpCode) {
+                showToast('รหัส OTP ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'error');
+                clearOtpInputs();
+                return;
+            }
+
+            const btn = document.getElementById('btn-verify-otp-submit');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังสร้างบัญชี...</span>`;
+            lucide.createIcons();
+
+            try {
+                const { name, email, password, country } = pendingRegistrationOtp;
+                const newUser = await DB.registerUser(name, email, password, country);
+                pendingRegistrationOtp = null;
+                document.getElementById('otp-verify-form').classList.add('hidden');
+                showToast(`ยืนยันอีเมลและสร้างบัญชี "${newUser.name}" สำเร็จ!`, 'success');
+                await enterChatApp(newUser, true);
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>ยืนยัน OTP และสร้างบัญชี</span><i data-lucide="check-circle" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        }
+<!-- ... existing code ... -->
+                    return `
+                        <div class="group/item relative flex items-center rounded-2xl transition-all ${rowStyle}">
+                            <button type="button" data-action="select-group" data-group-id="${g.id}" class="flex-1 flex items-center gap-3 pl-3 pr-1 py-2.5 text-left min-w-0">
+                                <div class="w-10 h-10 rounded-2xl ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-indigo-400'} flex items-center justify-center shrink-0 overflow-hidden pointer-events-none">
+                                    ${groupAvatarHtml}
+                                </div>
+                                <div class="min-w-0 flex-1 pointer-events-none">
+                                    <div class="flex items-center gap-1.5">
+                                        ${isPinned ? `<i data-lucide="pin" class="w-3 h-3 text-amber-400 shrink-0 fill-amber-400/20"></i>` : ''}
+                                        <p class="text-sm truncate ${unread > 0 ? 'font-bold text-white' : ''}">${escapeHtml(g.name)}</p>
+                                        <span class="px-1.5 py-0.2 rounded text-[9px] font-medium shrink-0 ${Number(g.is_public) === 1 ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' : 'bg-slate-800 text-slate-400'}">
+                                            ${Number(g.is_public) === 1 ? 'สาธารณะ' : 'ส่วนตัว'}
+                                        </span>
+                                    </div>
+                                    <p class="text-[11px] ${hasOngoingCall ? 'text-emerald-400 font-medium' : isActive ? 'text-indigo-400' : unread > 0 ? 'text-indigo-300 font-medium' : 'text-slate-500'} truncate">
+                                        ${hasOngoingCall ? '📞 กำลังมีการโทรกลุ่ม...' : unread > 0 ? `มีข้อความใหม่ ${unread} รายการ` : isPinned ? 'กลุ่มที่ปักหมุด' : 'กลุ่มสนทนา'}
+                                    </p>
+                                </div>
+                                ${unread > 0 ? `<span class="px-2 py-0.5 bg-rose-500 text-white text-[10px] font-bold rounded-full shrink-0 shadow pointer-events-none">${unread > 99 ? '99+' : unread}</span>` : ''}
+                            </button>
+                            <button type="button" data-action="toggle-pin" data-chat-type="group" data-target-id="${g.id}" title="${isPinned ? 'เลิกปักหมุดกลุ่ม' : 'ปักหมุดกลุ่มไว้ด้านบนสุด'}" class="p-2 mr-1.5 rounded-xl transition-all shrink-0 ${isPinned ? 'text-amber-400 hover:bg-amber-500/15 opacity-100' : 'text-slate-500 hover:text-amber-400 hover:bg-slate-800 opacity-70 sm:opacity-0 group-hover/item:opacity-100'}">
+                                <i data-lucide="${isPinned ? 'pin-off' : 'pin'}" class="w-3.5 h-3.5 pointer-events-none"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+<!-- ... existing code ... -->
+                const group = userGroups.find(g => g.id === id);
+                if (!group) return;
+                const members = await DB.getGroupMembers(group.id);
+                const memberNames = members.map(m => m.name).join(', ');
+                const visibilityLabel = Number(group.is_public) === 1 ? '🌐 กลุ่มสาธารณะ' : '🔒 กลุ่มส่วนตัว';
+                activeChat = {
+                    type: 'group',
+                    id: group.id,
+                    name: group.name,
+                    subtitle: `${visibilityLabel} • สมาชิก (${members.length}): ${memberNames}`,
+                    avatar: group.avatar
+                };
+<!-- ... existing code ... -->
+        function setSendingVisualState(isSending, labelText = 'กำลังส่ง...') {
+            const btn = document.getElementById('btn-send-message');
+            const labelEl = document.getElementById('btn-send-label');
+            const iconWrap = document.getElementById('btn-send-icon-wrap');
+            const attachBtns = ['btn-attach-emoji', 'btn-attach-image', 'btn-attach-video', 'btn-attach-file'];
+
+            if (btn) btn.disabled = isSending;
+            attachBtns.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = isSending;
+            });
+
+            if (isSending) {
+                if (labelEl) labelEl.textContent = labelText;
+                if (iconWrap) {
+                    iconWrap.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>`;
+                }
+            } else {
+                if (labelEl) labelEl.textContent = 'ส่งข้อความ';
+                if (iconWrap) {
+                    iconWrap.innerHTML = `<i id="btn-send-icon" data-lucide="send" class="w-4 h-4"></i>`;
+                }
+            }
+            lucide.createIcons();
+        }
+
+        async function handleAttachmentUpload(e, type) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file || !activeChat) return;
+
+            const maxSizeBytes = 20 * 1024 * 1024;
+            if (file.size > maxSizeBytes) {
+                showToast('ขนาดไฟล์ต้องไม่เกิน 20 MB', 'error');
+                return;
+            }
+
+            const targetChat = { ...activeChat };
+            const replyPayload = replyingTo ? { ...replyingTo } : null;
+            cancelReply();
+
+            const sendingLabels = {
+                image: 'กำลังส่งรูป...',
+                video: 'กำลังส่งวิดีโอ...',
+                file: 'กำลังส่งไฟล์...'
+            };
+            setSendingVisualState(true, sendingLabels[type] || 'กำลังส่ง...');
+
+            // แสดงฟองข้อความสถานะกำลังอัปโหลดในหน้าแชททันที (ทั้งบนคอมพิวเตอร์และมือถือ)
+            const tempId = -Date.now();
+            const optimisticAttachmentMsg = {
+                id: tempId,
+                sender_id: currentUser.id,
+                receiver_id: targetChat.type === 'direct' ? targetChat.id : null,
+                group_id: targetChat.type === 'group' ? targetChat.id : null,
+                content: '',
+                msg_type: type,
+                file_name: file.name,
+                file_data: null,
+                reply_to_id: replyPayload ? replyPayload.id : null,
+                reply_to_sender: replyPayload ? replyPayload.senderName : null,
+                reply_to_text: replyPayload ? replyPayload.previewText : null,
+                created_at: new Date().toISOString(),
+                sender_name: currentUser.name,
+                sender_country: currentUser.country,
+                sender_avatar: currentUser.avatar,
+                isPending: true,
+                chatType: targetChat.type,
+                targetId: targetChat.id
+            };
+            pendingMessages.push(optimisticAttachmentMsg);
+            lastRenderedSignature = '';
+            renderMessages(true);
+
+            try {
+                let fileData = null;
+                let contentText = '';
+
+                if (type === 'image') {
+                    fileData = await compressImage(file, 960, 0.78);
+                } else {
+                    fileData = await readFileAsDataURL(file);
+                }
+
+                await DB.sendMessage(currentUser.id, targetChat.type, targetChat.id, contentText, type, file.name, fileData, replyPayload);
+                pendingMessages = pendingMessages.filter(pm => pm.id !== tempId);
+                updateChatActivity(targetChat.type, targetChat.id, Date.now());
+                renderSidebarLists();
+                lastRenderedSignature = '';
+                await renderMessages(true);
+            } catch (err) {
+                pendingMessages = pendingMessages.filter(pm => pm.id !== tempId);
+                lastRenderedSignature = '';
+                await renderMessages(false);
+                showToast('ส่งไฟล์ไม่สำเร็จ: ' + err.message, 'error');
+            } finally {
+                setSendingVisualState(false);
+            }
+        }
+<!-- ... existing code ... -->
+                let bodyHtml = '';
+                if (isPending && msgType !== 'text') {
+                    const pendingTypeText = msgType === 'image' ? 'กำลังอัปโหลดรูปภาพ...' : msgType === 'video' ? 'กำลังอัปโหลดวิดีโอ...' : 'กำลังอัปโหลดไฟล์...';
+                    bodyHtml = `
+                        <div class="flex items-center gap-2.5 py-1">
+                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-indigo-200 shrink-0"></i>
+                            <div class="min-w-0">
+                                <p class="text-xs font-medium">${pendingTypeText}</p>
+                                ${msg.file_name ? `<p class="text-[10px] opacity-80 truncate max-w-[180px]">${escapeHtml(msg.file_name)}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                } else if (msgType === 'image' && msg.file_data) {
+                    const safeImgUri = sanitizeDataUri(msg.file_data, 'data:image/');
+                    if (safeImgUri) {
+                        bodyHtml = `
+                            <div class="space-y-1.5">
+                                <img src="${safeImgUri}" alt="${escapeHtml(msg.file_name || 'Image')}" data-action="lightbox-image" class="max-w-full sm:max-w-[260px] max-h-60 rounded-xl cursor-pointer hover:opacity-95 transition-opacity object-cover border border-white/10">
+                                ${msg.content ? `<p class="whitespace-pre-line break-words leading-relaxed">${escapeHtml(msg.content)}</p>` : ''}
+                            </div>
+                        `;
+                    }
+                } else if (msgType === 'video' && msg.file_data) {
+<!-- ... existing code ... -->
+                const statusText = isPending
+                    ? `<span class="inline-flex items-center gap-1 text-indigo-400 animate-pulse"><i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> กำลังส่ง...</span>`
+                    : `${escapeHtml(timeStr)}`;
+<!-- ... existing code ... -->
+            pendingMessages.push(optimisticMsg);
+            updateChatActivity(targetChat.type, targetChat.id, optimisticMsg.created_at);
+            renderSidebarLists();
+            lastRenderedSignature = '';
+            renderMessages(true);
+            setSendingVisualState(true, 'กำลังส่ง...');
+
+            try {
+                await DB.sendMessage(currentUser.id, targetChat.type, targetChat.id, content, 'text', null, null, replyPayload);
+                pendingMessages = pendingMessages.filter(pm => pm.id !== tempId);
+                lastRenderedSignature = '';
+                await renderMessages(true);
+            } catch (err) {
+                pendingMessages = pendingMessages.filter(pm => pm.id !== tempId);
+                lastRenderedSignature = '';
+                await renderMessages(false);
+                showToast('ส่งข้อความไม่สำเร็จ: ' + err.message, 'error');
+            } finally {
+                setSendingVisualState(false);
+            }
+        }
+
+        async function refreshMessages() {
+            if (!activeChat) return;
+            lastRenderedSignature = '';
+            await renderMessages(true);
+            showToast('อัปเดตข้อความล่าสุดแล้ว', 'info');
+        }
+
+        // --- Public Group Discovery & Join Handlers ---
+        async function openExploreGroupsModal() {
+            if (!currentUser) return;
+            document.getElementById('search-public-group-input').value = '';
+            document.getElementById('explore-groups-modal').classList.remove('hidden');
+            await performPublicGroupSearch('');
+        }
+
+        function debouncedPublicGroupSearch() {
+            clearTimeout(publicGroupSearchDebounceTimer);
+            publicGroupSearchDebounceTimer = setTimeout(async () => {
+                const q = document.getElementById('search-public-group-input').value;
+                await performPublicGroupSearch(q);
+            }, 300);
+        }
+
+        async function performPublicGroupSearch(query = '') {
+            const listEl = document.getElementById('public-groups-results');
+            const countBadge = document.getElementById('public-groups-count');
+            if (!listEl) return;
+
+            listEl.innerHTML = `<p class="text-xs text-slate-400 p-4 text-center flex items-center justify-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin text-sky-400"></i> กำลังค้นหากลุ่มสาธารณะ...</p>`;
+            lucide.createIcons();
+
+            try {
+                const groups = await DB.searchPublicGroups(query, currentUser.id);
+                if (countBadge) countBadge.textContent = groups.length;
+
+                if (groups.length === 0) {
+                    listEl.innerHTML = `<p class="text-xs text-slate-500 p-4 text-center">ไม่พบกลุ่มสนทนาสาธารณะที่ตรงกับคำค้นหา</p>`;
+                    return;
+                }
+
+                listEl.innerHTML = groups.map(g => {
+                    const isJoined = Number(g.is_joined) > 0;
+                    const safeAvatar = sanitizeDataUri(g.avatar, 'data:image/');
+                    const avatarHtml = safeAvatar
+                        ? `<img src="${safeAvatar}" alt="${escapeHtml(g.name)}" class="w-full h-full object-cover">`
+                        : `<i data-lucide="globe" class="w-4 h-4 text-sky-400"></i>`;
+
+                    return `
+                        <div class="flex items-center justify-between gap-2.5 p-2.5 bg-slate-900/80 hover:bg-slate-900 rounded-xl border border-slate-800/80 transition-colors">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div class="w-10 h-10 rounded-xl bg-sky-600/20 border border-sky-500/30 flex items-center justify-center shrink-0 overflow-hidden">
+                                    ${avatarHtml}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(g.name)}</p>
+                                    <p class="text-[10px] text-slate-400 truncate">สร้างโดย ${escapeHtml(g.creator_name || 'ผู้ใช้งาน')} • สมาชิก ${g.member_count || 1} คน</p>
+                                </div>
+                            </div>
+                            ${isJoined ? `
+                                <button type="button" data-action="open-joined-public-group" data-group-id="${g.id}" class="px-3 py-1.5 text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 rounded-xl shrink-0 transition-colors">
+                                    เปิดแชท
+                                </button>
+                            ` : `
+                                <button type="button" data-action="join-public-group" data-group-id="${g.id}" data-group-name="${escapeHtml(g.name)}" class="px-3 py-1.5 text-[11px] font-medium bg-sky-600 hover:bg-sky-500 text-white rounded-xl shadow-md shadow-sky-600/20 shrink-0 transition-colors">
+                                    เข้าร่วมกลุ่ม
+                                </button>
+                            `}
+                        </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            } catch (err) {
+                listEl.innerHTML = `<p class="text-xs text-rose-400 p-3 text-center">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</p>`;
+            }
+        }
+
+        async function handleJoinPublicGroup(groupId, groupName) {
+            try {
+                await DB.joinPublicGroup(groupId, currentUser.id);
+                closeModal('explore-groups-modal');
+                showToast(`เข้าร่วมกลุ่มสาธารณะ "${groupName}" เรียบร้อยแล้ว!`, 'success');
+                await loadSidebarData();
+                await selectChat('group', groupId);
+            } catch (err) {
+                showToast('ไม่สามารถเข้าร่วมกลุ่มได้: ' + err.message, 'error');
+            }
+        }
+
+        // --- Group Creation, Settings & Member Invitation ---
+        function openCreateGroupModal() {
+            tempNewGroupAvatar = null;
+            document.getElementById('new-group-name').value = '';
+            document.getElementById('new-group-avatar-preview').innerHTML = `<i data-lucide="camera" class="w-7 h-7"></i>`;
+            const privateRadio = document.querySelector('input[name="new-group-visibility"][value="private"]');
+            if (privateRadio) privateRadio.checked = true;
+
+            const acceptedFriends = getAcceptedFriends();
+            const listEl = document.getElementById('create-group-members-list');
+
+            if (acceptedFriends.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 p-2 text-center">คุณยังไม่มีเพื่อนในรายชื่อ (สามารถสร้างกลุ่มก่อนแล้วเชิญเพื่อนภายหลังได้)</p>`;
+            } else {
+                listEl.innerHTML = acceptedFriends.map(u => `
+                    <label class="flex items-center gap-3 p-2 hover:bg-slate-900 rounded-xl cursor-pointer transition-colors">
+                        <input type="checkbox" name="group-member" value="${u.id}" class="w-4 h-4 text-indigo-600 bg-slate-950 border-slate-700 rounded focus:ring-indigo-500">
+                        <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                            ${renderAvatarHtml(u)}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(u.name)}</p>
+                            <p class="text-[10px] text-slate-500 truncate">${escapeHtml(u.country)}</p>
+                        </div>
+                    </label>
+                `).join('');
+            }
+            document.getElementById('create-group-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function handleNewGroupAvatarChange(e) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+                tempNewGroupAvatar = await compressImage(file, 300, 0.8);
+                document.getElementById('new-group-avatar-preview').innerHTML = `<img src="${tempNewGroupAvatar}" class="w-full h-full object-cover">`;
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function handleCreateGroup(e) {
+            e.preventDefault();
+            const groupName = document.getElementById('new-group-name').value.trim();
+            if (!groupName) return;
+
+            const visibilityEl = document.querySelector('input[name="new-group-visibility"]:checked');
+            const isPublic = visibilityEl ? visibilityEl.value === 'public' : false;
+
+            const checkboxes = document.querySelectorAll('input[name="group-member"]:checked');
+            const selectedIds = Array.from(checkboxes).map(cb => Number(cb.value));
+
+            try {
+                const newGroup = await DB.createGroup(groupName, currentUser.id, selectedIds, tempNewGroupAvatar, isPublic);
+                closeModal('create-group-modal');
+                showToast(`สร้างกลุ่ม${isPublic ? 'สาธารณะ' : 'ส่วนตัว'} "${groupName}" สำเร็จ!`, 'success');
+                await loadSidebarData();
+                await selectChat('group', newGroup.id);
+            } catch (err) {
+                showToast('ไม่สามารถสร้างกลุ่มได้: ' + err.message, 'error');
+            }
+        }
+
+        function handleGroupAvatarClick() {
+            if (!activeChat || activeChat.type !== 'group') return;
+            const group = userGroups.find(g => g.id === activeChat.id);
+            if (!group || group.created_by !== currentUser.id) return;
+            document.getElementById('edit-group-avatar-input').click();
+        }
+
+        async function openGroupSettingsModal() {
+            if (!activeChat || activeChat.type !== 'group') return;
+            const group = userGroups.find(g => g.id === activeChat.id);
+            if (!group) return;
+
+            const isCreator = group.created_by === currentUser.id;
+            tempEditGroupAvatar = group.avatar || null;
+
+            const nameInput = document.getElementById('edit-group-name');
+            nameInput.value = group.name;
+            nameInput.disabled = !isCreator;
+
+            const isPublicGroup = Number(group.is_public) === 1;
+            const visRadios = document.querySelectorAll('input[name="edit-group-visibility"]');
+            visRadios.forEach(r => {
+                r.checked = (r.value === (isPublicGroup ? 'public' : 'private'));
+                r.disabled = !isCreator;
+            });
+
+            const avatarWrapper = document.getElementById('edit-group-avatar-wrapper');
+            const avatarOverlay = document.getElementById('edit-group-avatar-overlay');
+            const avatarActions = document.getElementById('edit-group-avatar-actions');
+            const saveBtn = document.getElementById('btn-save-group-settings');
+            const readonlyNotice = document.getElementById('group-readonly-notice');
+<!-- ... existing code ... -->
+        async function handleSaveGroupSettings(e) {
+            e.preventDefault();
+            if (!activeChat || activeChat.type !== 'group') return;
+            const group = userGroups.find(g => g.id === activeChat.id);
+            if (!group || group.created_by !== currentUser.id) {
+                showToast('เฉพาะผู้สร้างกลุ่มเท่านั้นที่สามารถแก้ไขข้อมูลกลุ่มได้', 'error');
+                return;
+            }
+
+            const newName = document.getElementById('edit-group-name').value.trim();
+            if (!newName) return;
+
+            const visEl = document.querySelector('input[name="edit-group-visibility"]:checked');
+            const newIsPublic = visEl && visEl.value === 'public' ? 1 : 0;
+
+            try {
+                await DB.updateGroupInfo(activeChat.id, newName, tempEditGroupAvatar, newIsPublic);
+                closeModal('group-settings-modal');
+                showToast('อัปเดตข้อมูลกลุ่มเรียบร้อยแล้ว', 'success');
+                await loadSidebarData();
+                await selectChat('group', activeChat.id);
+            } catch (err) {
+                showToast('บันทึกการตั้งค่ากลุ่มไม่สำเร็จ: ' + err.message, 'error');
+            }
+        }
+<!-- ... existing code ... -->
+            document.getElementById('emoji-grid').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-action="insert-emoji"]');
+                if (btn) insertEmoji(btn.dataset.emoji);
+            });
+
+            document.getElementById('public-groups-results').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-action]');
+                if (!btn) return;
+                const action = btn.dataset.action;
+                if (action === 'join-public-group') {
+                    handleJoinPublicGroup(Number(btn.dataset.groupId), btn.dataset.groupName);
+                } else if (action === 'open-joined-public-group') {
+                    closeModal('explore-groups-modal');
+                    selectChat('group', Number(btn.dataset.groupId));
+                }
+            });
+        }
+
+        // --- App Initialization ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            initEmojiGrid();
+            setupOtpDigitInputs();
+            setupEventDelegation();
+            lucide.createIcons();
+
+            const savedSession = localStorage.getItem('chat_session_user');
+            const hasSavedSession = Boolean(savedSession && tursoConfig.url && tursoConfig.token);
+
+            // แสดงหน้าจอโหลดข้อมูลทันทีเมื่อมีการเข้าสู่ระบบค้างไว้ เพื่อไม่ให้เด้งกลับไปเห็นหน้า Login ระหว่างรอเชื่อมต่อ
+            if (hasSavedSession) {
+                const preloadScreen = document.getElementById('preload-screen');
+                const statusText = document.getElementById('preload-status-text');
+                const progressBar = document.getElementById('preload-progress-bar');
+                document.getElementById('auth-screen').classList.add('hidden');
+                if (preloadScreen) preloadScreen.classList.remove('hidden');
+                if (statusText) statusText.textContent = 'กำลังกู้คืนเซสชันและเชื่อมต่อฐานข้อมูล...';
+                if (progressBar) progressBar.style.width = '10%';
+            }
+
+            if (tursoConfig.url && tursoConfig.token) {
+                try {
+                    await DB.initTursoSchema();
+                    tursoConfig.isConnected = true;
+                    updateDbStatusUI(true);
+                } catch (err) {
+                    tursoConfig.isConnected = false;
+                    updateDbStatusUI(false);
+                    if (hasSavedSession) {
+                        document.getElementById('preload-screen').classList.add('hidden');
+                        document.getElementById('auth-screen').classList.remove('hidden');
+                    }
+                    showToast('เชื่อมต่อ Turso อัตโนมัติไม่สำเร็จ กรุณาตรวจสอบการตั้งค่า', 'error');
+                }
+            } else {
+                updateDbStatusUI(false);
+            }
+
+            if (savedSession && tursoConfig.isConnected) {
+                try {
+                    const user = JSON.parse(savedSession);
+                    if (user && user.id) {
+                        const freshUser = await DB.getUserById(user.id);
+                        await enterChatApp(freshUser || user, true);
+                    } else {
+                        throw new Error('Invalid session');
+                    }
+                } catch (e) {
+                    localStorage.removeItem('chat_session_user');
+                    document.getElementById('preload-screen').classList.add('hidden');
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                }
+            } else if (hasSavedSession && !tursoConfig.isConnected) {
+                document.getElementById('preload-screen').classList.add('hidden');
+                document.getElementById('auth-screen').classList.remove('hidden');
+            }
+        });
+<!-- ... existing code ... -->
