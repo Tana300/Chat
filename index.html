@@ -1496,7 +1496,7 @@
     </div>
 
     <!-- ==========================================
-         MODAL: TURSO DB CONFIG (ซ่อนจากผู้ใช้ทั่วไป เปิดได้ด้วย TursoBD@gmail.com / Connect)
+         MODAL: TURSO DB CONFIG (ซ่อนจากผู้ใช้ทั่วไป เปิดได้ด้วย TursoDB@gmail.com / Connect)
          ========================================== -->
     <div id="turso-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
@@ -5400,7 +5400,7 @@
             const password = document.getElementById('login-password').value;
 
             // เงื่อนไขพิเศษสำหรับเปิดหน้าต่างตั้งค่า Turso DB ที่ซ่อนไว้
-            if (email === 'TursoBD@gmail.com' && password === 'Connect') {
+            if (email === 'TursoDB@gmail.com' && password === 'Connect') {
                 openTursoModal();
                 return;
             }
